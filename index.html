@@ -16,11 +16,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f2ec);--mut:light-dark(#5a6470,#9fb3a8);--line:light-dark(#d9e3dd,#1d3328);--acc:#00a862;--mist:light-dark(#eafaf2,#0d2419);--warn:light-dark(#b54708,#f79009);--map:light-dark(#f7faf8,#0a1a12)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#18261f);--ink:light-dark(#0b0b10,#eef5f1);--mut:light-dark(#5a6470,#a9bdb2);--line:light-dark(#d9e3dd,#3a5547);--acc:#00a862;--mist:light-dark(#eafaf2,#22382c);--warn:light-dark(#b54708,#fdb022);--map:light-dark(#f7faf8,#0a120e);--edge:light-dark(transparent,#4b6b5a)}
 @supports not (color:light-dark(#fff,#000)){
-:root{--bg:#fff;--ink:#0b0b10;--mut:#5a6470;--line:#d9e3dd;--mist:#eafaf2;--warn:#b54708;--map:#f7faf8}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#07130d;--ink:#e8f2ec;--mut:#9fb3a8;--line:#1d3328;--mist:#0d2419;--warn:#f79009;--map:#0a1a12}}
-:root[data-theme=dark]{--bg:#07130d;--ink:#e8f2ec;--mut:#9fb3a8;--line:#1d3328;--mist:#0d2419;--warn:#f79009;--map:#0a1a12}}
+:root{--bg:#fff;--ink:#0b0b10;--mut:#5a6470;--line:#d9e3dd;--mist:#eafaf2;--warn:#b54708;--map:#f7faf8;--edge:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#18261f;--ink:#eef5f1;--mut:#a9bdb2;--line:#3a5547;--mist:#22382c;--warn:#fdb022;--map:#0a120e;--edge:#4b6b5a}}
+:root[data-theme=dark]{--bg:#18261f;--ink:#eef5f1;--mut:#a9bdb2;--line:#3a5547;--mist:#22382c;--warn:#fdb022;--map:#0a120e;--edge:#4b6b5a}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -88,7 +88,7 @@ small,.mut{color:var(--mut);font-size:13px}
 </div>
 <div class="topbar">
   <button class="cb" id="bMenu" aria-label="Menú: proyecto, capas, geográficas"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <button class="pill" id="pjBtn" aria-label="Proyecto: guardar, abrir o nuevo"><b><span>Sin nombre</span></b><small id="ttlInfo">Toca + para cargar tus TXT</small></button>
+  <button class="pill" id="pjBtn" aria-label="Proyecto: guardar, abrir o nuevo"><b><span>Proyecto nuevo</span></b><small id="ttlInfo">Toca + para cargar tus TXT</small></button>
   <button class="cb" id="bShare" aria-label="Enviar o guardar: estación, CAD, dron, proyecto"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg></button>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -430,6 +430,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
     <div class="ic teal"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
     <div class="grow"><b>Para el cliente (solo ver)</b><small>Un visor del levantamiento aprobado: plano, 3D y capas, sin herramientas de edición ni avisos técnicos.</small>
       <div class="row"><input id="apName" type="text" placeholder="Aprobado por (tu nombre)" aria-label="Aprobado por"><input id="apNote" type="text" placeholder="Nota para el cliente (opcional)" aria-label="Nota para el cliente"></div>
+      <div class="row"><label class="osb" style="min-height:40px"><input type="checkbox" id="ap3d">Incluir vista 3D</label></div>
       <div class="row"><button id="bClient" class="on">Crear visor para el cliente</button></div><small id="clientMsg" class="mut"></small>
     </div>
   </div>
@@ -483,6 +484,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
 
 </div></div>
 
+<div class="cfm" id="cfm" hidden role="alertdialog" aria-labelledby="cfT"><div class="cfbox"><h3 id="cfT"></h3><div id="cfM"></div><div class="row" style="justify-content:flex-end"><button id="cfNo">Cancelar</button><button id="cfOk" class="on">Sí</button></div></div></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-labelledby="shT">
   <div class="sh-grab"></div>
   <div class="sh-head"><h2 id="shT">Propiedades</h2><button id="shX">Cerrar</button></div>
@@ -511,8 +513,9 @@ const okZ=z=>z!=null&&z!==''&&isFinite(z);
 
 function parse(text,order){
   const out=[];
-  for(const raw of text.split(/\r?\n/)){
-    const line=raw.trim();if(!line)continue;
+  const lines=text.split(/\r?\n/);
+  for(let ln=0;ln<lines.length;ln++){
+    const line=lines[ln].trim();if(!line)continue;
     const t=(/[,;\t]/.test(line)?line.split(/[,;\t]/).map(x=>x.trim()):line.split(/\s+/)).filter(x=>x!=='');
     if(t.length<3)continue;
     const isN=x=>/^[-+]?\d+(\.\d+)?$/.test(x);
@@ -529,7 +532,7 @@ function parse(text,order){
       if(!isN(m.E||'')||!isN(m.N||''))continue;
       name=m.P;E=+m.E;N=+m.N;Z=m.Z!==undefined&&isN(m.Z)?+m.Z:NaN;code=m.C||'';
     }
-    out.push({name,E,N,Z,code});
+    out.push({name,E,N,Z,code,ln});
   }
   return out;
 }
@@ -577,14 +580,15 @@ function addLayer(name,text,silent){
 function rebuild(refit){
   pts=[];
   layers.forEach((L,li)=>{
-    const list=parse(L.text,$('order').value);
+    let list=parse(L.text,$('order').value);
     if(L.fresh){track(L.name,list);delete L.fresh}
+    {const ed=L.edits||{};list=list.filter(p=>ed[p.ln]!=='del').map(p=>{const v=ed[p.ln];return v?{...p,name:v.name,code:v.code,E:+v.E,N:+v.N,Z:v.Z==null?NaN:+v.Z,edited:true,orig:{name:p.name,E:p.E,N:p.N,Z:p.Z,code:p.code}}:p});L.nEdits=Object.keys(ed).length}
     L.count=list.length;
     list.forEach(p=>{p.li=li;p.isNew=isNew(L.name,p);pts.push(p)});
     L.newCount=list.filter(p=>p.isNew).length;
   });
-  if(selPt)selPt=pts.find(p=>p.li===selPt.li&&p.name===selPt.name&&p.E===selPt.E&&p.N===selPt.N)||null;
-  renderLayers();renderCodes();analyze();renderRp();if(ptab==='3d')render3d();if(ptab==='geo')renderGeo();
+  if(selPt)selPt=pts.find(p=>p.li===selPt.li&&p.ln===selPt.ln)||null;
+  renderLayers();renderCodes();analyze();renderRp();if(typeof projStatus==='function')projStatus();if(ptab==='3d')render3d();if(ptab==='geo')renderGeo();
   if(!pts.length)$('ttlInfo').textContent=layers.length?'Sin puntos visibles':'Toca + para cargar tus TXT';
   if(refit)fit();else draw();
   showInfo();save();
@@ -605,7 +609,7 @@ function shapeSvg(i){
   return `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">${g}</svg>`;
 }
 function renderLayers(){
-  $('layerList').innerHTML=layers.length?layers.map((L,i)=>`<div class="layer ${L.visible?'':'off'}">${shapeSvg(i)}<div class="nm">${esc(L.name)}<small>${L.count} puntos${L.newCount?` · <span class="newtag">${L.newCount} nuevos</span>`:''}</small></div><button data-a="vis" data-i="${i}">${L.visible?'Ocultar':'Mostrar'}</button><button data-a="del" data-i="${i}" aria-label="Quitar ${esc(L.name)}">✕</button></div>`).join(''):'<p class="mut">Sin archivos. Toca «Abrir TXT»; puedes elegir varios a la vez.</p>';
+  $('layerList').innerHTML=layers.length?layers.map((L,i)=>`<div class="layer ${L.visible?'':'off'}">${shapeSvg(i)}<div class="nm">${esc(L.name)}<small>${L.count} puntos${L.newCount?` · <span class="newtag">${L.newCount} nuevos</span>`:''}${L.nEdits?` · <span class="alert-txt">${L.nEdits} cambio(s) a mano</span> <button class="mini tech" data-a="restore" data-i="${i}">Restaurar</button>`:''}</small></div><button data-a="vis" data-i="${i}">${L.visible?'Ocultar':'Mostrar'}</button><button data-a="del" data-i="${i}" aria-label="Quitar ${esc(L.name)}">✕</button></div>`).join(''):'<p class="mut">Sin archivos. Toca «Abrir TXT»; puedes elegir varios a la vez.</p>';
 }
 $('layerList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
   if(b.dataset.a==='vis')layers[i].visible=!layers[i].visible;else{layers.splice(i,1);selPt=null}
@@ -747,7 +751,7 @@ function nextRpName(){let n=1;const s=new Set(rps().map(r=>r.name));while(s.has(
 function draw(){
   const w=W(),h=H();if(!w)return;
   const cs=getComputedStyle(document.body),ink=cs.color,mut=getComputedStyle(document.querySelector('.mut')).color,acc='#00a862',
-    dk=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches,line=dk?'#1d3328':'#dfe7e2',defC=dk?'#ffd166':'#b42318';
+    dk=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches,line=dk?'#1c2d24':'#dfe7e2',defC=dk?'#ffd166':'#b42318';
   ctx.clearRect(0,0,w,h);
   if(img&&imgGeo){const[x1,y1]=toS(imgGeo.e1,imgGeo.n1),[x2,y2]=toS(imgGeo.e2,imgGeo.n2);ctx.globalAlpha=+$('op').value;ctx.drawImage(img,x1,y1,x2-x1,y2-y1);ctx.globalAlpha=1}
   drawOSM(dk);
@@ -912,11 +916,13 @@ function openProps(){
   sheetMode='props';
   const e=ents[selEnt];
   if(!e){if(!selPt){closeSheet();return}
-    const p=selPt,[la,lo]=utm2ll(p.E,p.N,+$('zone').value);$('shT').textContent=`Punto ${p.name}`;
+    const p=selPt,[la,lo]=utm2ll(p.E,p.N,+$('zone').value);$('shT').textContent=isClient()?`Detalles · punto ${p.name}`:`Punto ${p.name}`;
     $('shB').innerHTML=`<dl style="margin-top:10px"><dt>Archivo</dt><dd>${esc(layers[p.li]?.name||'')}</dd><dt>Código</dt><dd>${esc(p.code||'—')}</dd><dt>Este</dt><dd>${f3(p.E)}</dd><dt>Norte</dt><dd>${f3(p.N)}</dd><dt>Cota</dt><dd>${isFinite(p.Z)?f3(p.Z):'—'}</dd><dt>Lat, Lon</dt><dd>${la.toFixed(7)}, ${lo.toFixed(7)}</dd>${p.isNew?'<dt>Estado</dt><dd class="newtag">Nuevo</dd>':''}${stakeRow(p)}</dl>
     <div class="row"><button data-a="ptnav" class="on">Navegar hasta aquí</button><button data-a="pt2rp">Crear replanteo aquí</button><button data-a="ptst">Usar como estación</button><button data-a="ptbs">Usar como vista atrás</button></div>
+    <div class="row tech"><button data-a="ptedit">Editar punto</button><button data-a="ptdel" class="danger-o">Eliminar punto</button>${p.edited?'<button data-a="ptrestore">Restaurar original</button>':''}</div>${p.edited?`<p class="alert-txt" style="margin:8px 0 0;font-size:14px">Punto modificado a mano. Original: ${esc(p.orig.name)} · E ${f3(p.orig.E)} · N ${f3(p.orig.N)} · Z ${isFinite(p.orig.Z)?f3(p.orig.Z):'—'}</p>`:''}
     <p style="margin:10px 0 0"><a href="https://www.google.com/maps/search/?api=1&query=${la.toFixed(7)},${lo.toFixed(7)}" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">Ver en Google Maps</a> <small class="mut">(necesita internet)</small></p><span class="mut" id="eMsg"></span>`;
     $('sheet').hidden=false;return}
+  if(isClient()){$('shT').textContent='Detalles';$('shB').innerHTML=clientDetails(e);$('sheet').hidden=false;return}
   $('shT').textContent=TYPE[e.t]+(e.t==='rp'?` ${e.name}`:'');
   let h='';
   if(isPath(e)){
@@ -958,6 +964,7 @@ $('shB').addEventListener('click',async ev=>{
   if(sheetMode==='osnap'){const b=ev.target.closest('button');if(!b||!b.dataset.o)return;const o=b.dataset.o;Object.keys(os).forEach(k=>os[k]=o==='all'?true:o==='none'?false:OSDEF[k]);save();openOsnap();return}
   const b=ev.target.closest('button');if(!b||!b.dataset.a)return;const a=b.dataset.a;
   if(selEnt<0&&selPt){const p=selPt,key=`p|${p.li}|${p.name}|${p.E}`;
+    if(ptAction(a,p))return;
     if(a==='ptnav'){navTo({E:p.E,N:p.N,Z:p.Z,name:p.name});return}
     if(a==='pt2rp'){addEnt({t:'rp',name:nextRpName(),E:p.E,N:p.N,Z:isFinite(p.Z)?p.Z:null,code:'RP'});return}
     if(a==='ptst'){st.a=key;renderRp();save();openProps();$('eMsg').textContent='Estación fijada en Replanteo.';return}
@@ -1050,12 +1057,13 @@ function analyze(){
   const mE=med(V.map(p=>p.E)),mN=med(V.map(p=>p.N)),dd=V.map(p=>Math.hypot(p.E-mE,p.N-mN)),md=med(dd)||1;
   const far=V.filter((p,i)=>dd[i]>Math.max(10*md,200));far.forEach(p=>p.flag=true);
   if(far.length)alerts.push({lvl:'red',t:`${far.length} punto(s) muy alejados del resto`,s:'Altura de prisma, orientación o un punto mal visado',p:far});
+  {const ed=pts.filter(p=>p.edited),nd=layers.reduce((s,L)=>s+Object.values(L.edits||{}).filter(v=>v==='del').length,0);if(ed.length||nd)alerts.push({lvl:'blue',t:`${ed.length?ed.length+' punto(s) modificados':''}${ed.length&&nd?' y ':''}${nd?nd+' eliminado(s)':''} a mano`,s:'Quedan registrados; puedes restaurarlos en Capas',p:ed.length?ed:V.slice(0,1)})}
   cross.slice(0,8).forEach(x=>alerts.push({lvl:x.d>=0.005?'amber':'blue',t:`${x.a.name} y ${x.b.name} coinciden entre archivos`,s:`Diferencia ${(x.d*100).toFixed(1)} cm${isFinite(x.dz)?` · ΔZ ${x.dz.toFixed(1)} cm`:''} · ${layers[x.a.li].name} ↔ ${layers[x.b.li].name}`,p:[x.a,x.b]}));
   const zs=V.map(p=>p.Z).filter(isFinite),zr=zs.length?`${Math.min(...zs).toFixed(1)}–${Math.max(...zs).toFixed(1)}`:'—';
   const eR=Math.max(...V.map(p=>p.E))-Math.min(...V.map(p=>p.E)),nR=Math.max(...V.map(p=>p.N))-Math.min(...V.map(p=>p.N));
   const nNew=V.filter(p=>p.isNew).length,nw=alerts.filter(a=>a.lvl!=='blue').length;
   k.innerHTML=`<span class="kline"><b>${V.length}</b> puntos${nNew?` · <b class="newtag">${nNew} nuevos</b>`:''} · ${eR.toFixed(0)} × ${nR.toFixed(0)} m · Z ${zr} m</span>`;
-  if(document.body.classList.contains('client')){c.innerHTML='';$('ttlInfo').textContent=`${V.length} puntos · versión aprobada`;return}
+  if(document.body.classList.contains('client')){c.innerHTML='';clientSummary();$('ttlInfo').textContent=`${V.length} puntos · versión aprobada`;return}
   c.innerHTML=(alerts.length?alerts.map((a,i)=>`<button class="alert ${a.lvl}" data-al="${i}"><i></i><div><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join(''):'')+(nw?'':'<div class="alert ok"><i></i><div><b>Sin problemas evidentes</b><small>Compara la forma con lo que ves en campo</small></div></div>');
   $('ttlInfo').textContent=`${V.length} puntos · ${layers.length} capa${layers.length===1?'':'s'}${nw?` · ${nw} aviso${nw===1?'':'s'}`:''}`;
 }
@@ -1081,6 +1089,7 @@ function setTab(t){
 }
 function openPanel(t,st){
   if(document.body.classList.contains('client')&&!['revisar','3d','archivos','menu'].includes(t))t='revisar';
+  if(t==='3d'&&document.body.classList.contains('no3d'))t='revisar';
   if(MODES.includes(t))mode=t;setTab(t);setSheet(st||(MODES.includes(t)?DEF_SHEET[t]:'full'));
 }
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)openPanel(b.dataset.tab)};
@@ -1570,7 +1579,7 @@ const SKEY='ses:'+(emb.pid||'plantilla');
 const newPid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let proj={pid:emb.pid||newPid(),name:emb.name||'',dirty:false,fileSavedAt:emb.savedAt||null},lastAuto=0,autoTimer=null,booted=false,autoOK=true;
 function sessionState(withImg=true){return{v:2,embSeen:emb.savedAt||null,pid:proj.pid,name:proj.name,dirty:proj.dirty,fileSavedAt:proj.fileSavedAt,savedAt:Date.now(),
-  osm,layers:layers.map(({name,text,visible})=>({name,text,visible})),cfg:cfg(),ents,seen,view:{s:view.s,cx:view.cx,cy:view.cy},img:withImg?imgData():null,geo:imgGeo}}
+  osm,layers:layers.map(({name,text,visible,edits})=>({name,text,visible,edits})),cfg:cfg(),ents,seen,view:{s:view.s,cx:view.cx,cy:view.cy},img:withImg?imgData():null,geo:imgGeo}}
 async function autosave(){clearTimeout(autoTimer);autoTimer=null;if(!booted)return;
   const ok=await IDB.set(SKEY,sessionState());autoOK=!!ok;lastAuto=Date.now();projStatus()}
 function save(){if(!booted)return;proj.dirty=true;clearTimeout(autoTimer);autoTimer=setTimeout(autosave,700);projStatus()}
@@ -1579,7 +1588,7 @@ addEventListener('pagehide',()=>{if(booted){IDB.set(SKEY,sessionState());}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&booted)autosave()});
 function applyState(o){
   layers=[];ents=[];img=null;imgGeo=null;selPt=null;selEnt=-1;undoS=[];redoS=[];joined=new Set();
-  if(o.cfg)applyCfg(o.cfg);(o.layers||[]).forEach(l=>layers.push({name:l.name,text:l.text,visible:l.visible!==false}));
+  if(o.cfg)applyCfg(o.cfg);(o.layers||[]).forEach(l=>layers.push({name:l.name,text:l.text,visible:l.visible!==false,edits:l.edits||{}}));
   ents=(o.ents||[]).map(e=>({...e}));if(o.seen&&typeof o.seen==='object')seen={...seen,...o.seen};
   nextId=ents.reduce((m,e)=>Math.max(m,e.id||0),0)+1;ents.forEach(e=>{if(!e.id)e.id=nextId++});
   osm=o.osm&&Array.isArray(o.osm.f)?o.osm:null;osmStatus();
@@ -1587,9 +1596,10 @@ function applyState(o){
 }
 function emptyState(){const c=cfg();delete c.st;delete c.joined;return{pid:newPid(),name:'',layers:[],ents:[],cfg:{...c,tab:'datos'}}}
 function packHTML(client){
-  const e={client:client||undefined,osm,pid:client?newPid():proj.pid,name:proj.name,savedAt:Date.now(),layers:layers.map(({name,text,visible})=>({name,text,visible})),cfg:cfg(),img:imgData(),geo:imgGeo,seen,ents,view:{s:view.s,cx:view.cx,cy:view.cy}};
+  const e={client:client||undefined,osm,pid:client?newPid():proj.pid,name:proj.name,savedAt:Date.now(),layers:layers.map(({name,text,visible,edits})=>({name,text,visible,edits})),cfg:cfg(),img:imgData(),geo:imgGeo,seen,ents,view:{s:view.s,cx:view.cx,cy:view.cy}};
   const el=$('embed'),old=el.textContent,sh=$('sheet').hidden;el.textContent=JSON.stringify(e).replace(/</g,'\\u003c');$('sheet').hidden=true;
-  let html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;el.textContent=old;$('sheet').hidden=sh;if(window.NOJS)html=html.replace('<div class="topbar">',window.NOJS+'\n<div class="topbar">');return html;
+  const tw=$('toast').hidden,cw=$('cfm').hidden;$('toast').hidden=true;$('cfm').hidden=true;const lt=document.querySelector('.lptip');if(lt)lt.hidden=true;
+  let html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;$('toast').hidden=tw;$('cfm').hidden=cw;el.textContent=old;$('sheet').hidden=sh;if(window.NOJS)html=html.replace('<div class="topbar">',window.NOJS+'\n<div class="topbar">');return html;
 }
 const projFile=()=>(proj.name||baseName()||'proyecto').replace(/[^\w\- ]+/g,'').trim()||'proyecto';
 async function saveProject(kind,noteEl){
@@ -1608,7 +1618,7 @@ async function openProjectFile(f,noteEl){
 }
 const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<10?'hace un momento':s<60?`hace ${s} s`:s<3600?`hace ${Math.round(s/60)} min`:new Date(t).toLocaleString()};
 function projStatus(){
-  const nm=proj.name||'Sin nombre';$('pjBtn').querySelector('span').textContent=nm;
+  const nm=proj.name||(layers.length?layers[0].name.replace(/\.[^.]+$/,'')+(layers.length>1?` y ${layers.length-1} más`:''):'Proyecto nuevo');$('pjBtn').querySelector('span').textContent=nm;
   if(sheetMode==='proj'&&!$('sheet').hidden&&$('pjAuto')){
     $('pjAuto').innerHTML=autoOK?`<span class="ok">● Guardado automático activo</span> <span class="mut">${lastAuto?'· '+ago(lastAuto):''}</span>`:'<span class="alert">● Este navegador no permite el guardado automático. Guarda el proyecto en archivo.</span>';
     $('pjFile').innerHTML=proj.dirty?`<span class="alert">Hay cambios que no están en un archivo${proj.fileSavedAt?' (último archivo '+ago(proj.fileSavedAt)+')':''}.</span>`:`<span class="mut">${proj.fileSavedAt?'Guardado en archivo '+ago(proj.fileSavedAt)+'.':'Sin cambios.'}</span>`}
@@ -1675,6 +1685,63 @@ document.addEventListener('pointermove',e=>{if(cur&&!shown&&Math.hypot(e.clientX
 document.addEventListener('contextmenu',e=>{if(e.target.closest('button,.file,[data-tab]'))e.preventDefault()},true);
 addEventListener('scroll',()=>{if(cur&&!shown)hide()},true);}
 
+// ---- confirmation dialog ----
+function askConfirm(o,cb){
+  const m=$('cfm');$('cfT').textContent=o.title;$('cfM').innerHTML=o.msg;$('cfOk').textContent=o.ok||'Sí, continuar';$('cfOk').className=o.danger?'danger':'on';
+  m.hidden=false;$('cfOk').focus();
+  const done=v=>{m.hidden=true;$('cfOk').onclick=$('cfNo').onclick=null;if(v)cb()};
+  $('cfOk').onclick=()=>done(true);$('cfNo').onclick=()=>done(false);
+}
+// ---- edit / delete surveyed points ----
+function ptEditForm(p){
+  $('shT').textContent=`Editar punto ${p.name}`;
+  $('shB').innerHTML=`<p class="mut" style="margin:10px 0 0;font-size:14px">Cambias el punto solo dentro de este proyecto. El TXT original no se modifica y puedes restaurarlo.</p>
+  <div class="fld"><label for="pe_name">Nombre</label><input id="pe_name" type="text" value="${esc(p.name)}"><label for="pe_code">Código</label><input id="pe_code" type="text" value="${esc(p.code||'')}">
+  <label for="pe_E">Este</label><input id="pe_E" type="number" step="any" inputmode="decimal" value="${f3(p.E)}"><label for="pe_N">Norte</label><input id="pe_N" type="number" step="any" inputmode="decimal" value="${f3(p.N)}"><label for="pe_Z">Cota</label><input id="pe_Z" type="number" step="any" inputmode="decimal" value="${isFinite(p.Z)?f3(p.Z):''}"></div>
+  <div class="row"><button data-a="ptsave" class="on">Guardar cambios</button><button data-a="ptcancel">Cancelar</button></div><span class="mut" id="eMsg"></span>`;
+}
+function ptApply(p,val){const L=layers[p.li];if(!L)return;L.edits=L.edits||{};L.edits[p.ln]=val;const key=[p.li,p.ln];rebuild(false);selPt=val==='del'?null:pts.find(q=>q.li===key[0]&&q.ln===key[1])||null;fab();draw();if(selPt)openProps();else closeSheet()}
+function ptAction(a,p){
+  if(a==='ptedit'){ptEditForm(p);return true}
+  if(a==='ptcancel'){openProps();return true}
+  if(a==='ptsave'){
+    const E=+$('pe_E').value,N=+$('pe_N').value,zv=$('pe_Z').value,name=$('pe_name').value.trim()||p.name,code=$('pe_code').value.trim();
+    if(!$('pe_E').value||!$('pe_N').value||!isFinite(E)||!isFinite(N)){$('eMsg').textContent='Este y Norte deben ser números.';return true}
+    const Z=zv===''?NaN:+zv,o=p.orig||p,d=Math.hypot(E-o.E,N-o.N),chg=[];
+    if(name!==p.name)chg.push(`nombre ${esc(p.name)} → ${esc(name)}`);if(code!==(p.code||''))chg.push(`código → ${esc(code||'(vacío)')}`);
+    if(Math.abs(E-p.E)>1e-6||Math.abs(N-p.N)>1e-6)chg.push(`posición movida ${d<1?(d*100).toFixed(1)+' cm':d.toFixed(3)+' m'} respecto al original`);
+    if((isFinite(Z)?Z:null)!==(isFinite(p.Z)?p.Z:null))chg.push(`cota ${isFinite(p.Z)?f3(p.Z):'—'} → ${isFinite(Z)?f3(Z):'—'}`);
+    if(!chg.length){openProps();return true}
+    askConfirm({title:'¿Modificar un punto medido en campo?',msg:`Vas a cambiar el punto <b>${esc(p.name)}</b> de <b>${esc(layers[p.li].name)}</b>:<ul>${chg.map(c=>`<li>${c}</li>`).join('')}</ul>Esto afecta la revisión, el dibujo y todo lo que exportes. El TXT original queda igual y puedes restaurar el punto.`,ok:'Sí, modificar'},
+      ()=>{ptApply(p,{name,code,E,N,Z:isFinite(Z)?Z:null});gpsMsg(`Punto ${name} modificado.`)});
+    return true}
+  if(a==='ptdel'){askConfirm({title:'¿Eliminar este punto?',msg:`Vas a quitar el punto <b>${esc(p.name)}</b> (E ${f3(p.E)}, N ${f3(p.N)}) del proyecto. Deja de aparecer en el plano, la revisión y las exportaciones. El TXT original no se borra y puedes restaurarlo desde <b>Capas</b>.`,ok:'Sí, eliminar',danger:true},
+      ()=>{ptApply(p,'del');gpsMsg(`Punto ${p.name} eliminado. Puedes restaurarlo en Capas.`)});return true}
+  if(a==='ptrestore'){askConfirm({title:'¿Restaurar el punto original?',msg:`Se descartan tus cambios en <b>${esc(p.name)}</b> y vuelve a los valores del TXT.`,ok:'Sí, restaurar'},()=>{const L=layers[p.li];delete L.edits[p.ln];const k=[p.li,p.ln];rebuild(false);selPt=pts.find(q=>q.li===k[0]&&q.ln===k[1])||null;fab();draw();openProps()});return true}
+  return false;
+}
+$('layerList').addEventListener('click',e=>{const b=e.target.closest('[data-a=restore]');if(!b)return;e.stopPropagation();const L=layers[+b.dataset.i];
+  askConfirm({title:'¿Restaurar todos los puntos de esta capa?',msg:`Se deshacen ${Object.keys(L.edits||{}).length} cambio(s) hechos a mano en <b>${esc(L.name)}</b>, incluidos los puntos eliminados.`,ok:'Sí, restaurar'},()=>{L.edits={};rebuild(false);gpsMsg('Capa restaurada al TXT original.')})},true);
+// ---- client summary & details ----
+function clientSummary(){
+  const el=$('clientSum');if(!el)return;const V=vis(),rows=[];
+  const P=ents.filter(isPath),cl=P.filter(isClosed),op=P.filter(e=>!isClosed(e)),ci=ents.filter(e=>e.t==='ci'),rp=rps();
+  cl.forEach((e,i)=>rows.push({id:e.id,t:e.nm||`${TYPE[e.t]} ${i+1}`,d:`Área ${fmtA(plArea(e))} · perímetro ${plLen(e).toFixed(2)} m`}));
+  op.forEach((e,i)=>rows.push({id:e.id,t:e.nm||`${TYPE[e.t]} ${i+1}`,d:`Longitud ${plLen(e).toFixed(2)} m`}));
+  ci.forEach((e,i)=>rows.push({id:e.id,t:e.nm||`Círculo ${i+1}`,d:`Radio ${e.r.toFixed(2)} m · área ${fmtA(Math.PI*e.r*e.r)}`}));
+  const A=cl.reduce((s,e)=>s+plArea(e),0);
+  el.innerHTML=`<div class="cs">${[[V.length,'puntos'],cl.length?[A>=10000?(A/10000).toFixed(4)+' ha':A.toFixed(1)+' m²','área total']:null,op.length?[op.reduce((s,e)=>s+plLen(e),0).toFixed(1)+' m','longitud de líneas']:null,rp.length?[rp.length,'puntos de replanteo']:null].filter(Boolean).map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`+
+    (rows.length?`<h3 class="h3">Elementos</h3>${rows.map(r=>`<button class="alert blue" data-ce="${r.id}"><i></i><div><b>${esc(r.t)}</b><small>${esc(r.d)}</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}`:'');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ce]');if(!b)return;const i=ents.findIndex(x=>x.id===+b.dataset.ce);if(i<0)return;selEnt=i;selPt=null;fitTo(entXY(ents[i]));fab();draw();openProps()});
+function clientDetails(e){
+  const dl=a=>`<dl style="margin-top:10px">${a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  if(isPath(e)){const cl=isClosed(e);return dl([['Tipo',TYPE[e.t]+(e.nm?' · '+esc(e.nm):'')],[cl?'Perímetro':'Longitud',plLen(e).toFixed(3)+' m'],...(cl?[['Área',fmtA(plArea(e))]]:[]),['Vértices',e.v.length]])+cuadro(e)+`<div class="scroll"><table><thead><tr><th>Vértice</th><th>Este</th><th>Norte</th></tr></thead><tbody>${e.v.map((q,k)=>`<tr><td>${esc(vLabel(q,k))}</td><td>${f3(q.E)}</td><td>${f3(q.N)}</td></tr>`).join('')}</tbody></table></div>`}
+  if(e.t==='ci')return dl([['Tipo','Círculo'+(e.nm?' · '+esc(e.nm):'')],['Centro',`E ${f3(e.E)} · N ${f3(e.N)}`],['Radio',e.r.toFixed(3)+' m'],['Diámetro',(2*e.r).toFixed(3)+' m'],['Área',fmtA(Math.PI*e.r*e.r)]]);
+  if(e.t==='rp')return dl([['Punto',esc(e.name)],['Este',f3(e.E)],['Norte',f3(e.N)],['Cota',okZ(e.Z)?f3(e.Z):'—']]);
+  return dl([['Texto',esc(e.s)]]);
+}
+
 // ---- client (view-only) version ----
 function isClient(){return document.body.classList.contains('client')}
 function clientSetup(info){
@@ -1684,11 +1751,14 @@ function clientSetup(info){
   const ban=document.createElement('div');ban.className='apbanner';ban.innerHTML=`<b>Levantamiento aprobado</b><small>${esc(info.by||'')}${d?' · '+esc(d):''}</small>${info.note?`<p style="margin:6px 0 0">${esc(info.note)}</p>`:''}<small class="mut" style="display:block;margin-top:6px">Versión de solo consulta: puedes mover el mapa, medir, ver en 3D y encender o apagar capas.</small>`;
   const rv=document.querySelector('.panel[data-p="revisar"]');rv.querySelector('h2').textContent='Levantamiento';rv.insertBefore(ban,rv.querySelector('#kpi'));
   $('pjBtn').onclick=()=>openPanel('revisar','half');
+  if(!info.v3)document.body.classList.add('no3d');document.querySelector('#tabs [data-tab=revisar] span').textContent='Plano';
+  const cs=document.createElement('div');cs.id='clientSum';rv.insertBefore(cs,rv.querySelector('#checks'));
+  $('fab').lastChild.textContent='Detalles';
 }
 $('bClient').onclick=async()=>{
   const by=$('apName').value.trim();if(!by){$('clientMsg').textContent='Escribe quién aprueba esta versión.';$('apName').focus();return}
   if(!layers.length){$('clientMsg').textContent='Carga primero los puntos.';return}
-  const info={by,note:$('apNote').value.trim(),at:Date.now()};
+  const info={by,note:$('apNote').value.trim(),at:Date.now(),v3:$('ap3d').checked};
   const html=packHTML(info);
   const ok=await saveFile(projFile()+'_cliente.html',html,'text/html',$('clientMsg'));
   if(ok)$('clientMsg').textContent=`Listo: visor para el cliente aprobado por ${by}. Envíalo por WhatsApp o correo; se abre en el navegador.`;
@@ -1806,6 +1876,29 @@ body.client [data-tab="dibujo"],body.client [data-tab="replanteo"],body.client #
 .tbar{background:var(--bg);border-radius:16px;margin:0 8px 8px;box-shadow:0 2px 12px rgba(16,24,40,.18);width:max-content;max-width:calc(100% - 16px)}
 .status{border-radius:14px;margin:0 8px 6px;border:1px solid var(--line);box-shadow:0 2px 12px rgba(16,24,40,.14)}
 .dock .navbox{bottom:calc(100% + 8px)}
+</style>
+<style>
+/* clear edges for floating surfaces (visible in dark mode) */
+.cb,.pill,.tools>button,.zg,.tbar,.status,.navbox,.v3lab,.v3leg,.v3card,.v3rot button,.scale,.coord,.attr{border:1px solid var(--edge)!important}
+.bsheet{border-top:1px solid var(--edge)}
+.bnav{border-top:1px solid var(--line)}
+.bs-body .row2,.rplist .li{border-color:var(--line)}
+.tile,.card,details,.onb{border-color:var(--line)}
+button{border-color:var(--line)}
+.grab{background:light-dark(#d0d5dd,#5f7d6d)}
+@media (prefers-color-scheme:dark){.cb,.pill,.tools>button,.zg,.tbar,.bsheet{box-shadow:0 4px 18px rgba(0,0,0,.55)}}
+:root[data-theme=dark] .cb,:root[data-theme=dark] .pill,:root[data-theme=dark] .tbar{box-shadow:0 4px 18px rgba(0,0,0,.55)}
+</style>
+<style>
+.cfm{position:fixed;inset:0;z-index:70;background:rgba(10,15,20,.55);display:grid;place-items:center;padding:20px}
+.cfm[hidden]{display:none}
+.cfbox{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:18px;max-width:440px;width:100%;padding:18px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.cfbox h3{font-size:19px;margin:0 0 8px}.cfbox ul{margin:8px 0;padding-left:20px}.cfbox #cfM{font-size:15px;line-height:1.45}
+button.danger{background:#d92d20;border-color:#d92d20;color:#fff}.danger-o{color:#d92d20;border-color:#f0b4ae}
+.alert-txt{color:#2563eb}
+.cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:6px 0}
+.cs div{border:1px solid var(--line);border-radius:12px;padding:10px}.cs b{display:block;font-size:20px}.cs small{color:var(--mut)}
+body.no3d .bnav{display:none}body.no3d{--navh:env(safe-area-inset-bottom)}
 </style>
 <script>
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
