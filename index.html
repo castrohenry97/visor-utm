@@ -1814,37 +1814,96 @@ const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<10?'hace un momen
 function projStatus(){
   const nm=proj.name||(layers.length?layers[0].name.replace(/\.[^.]+$/,'')+(layers.length>1?` y ${layers.length-1} más`:''):'Proyecto nuevo');$('pjBtn').querySelector('span').textContent=nm;
   if(sheetMode==='proj'&&!$('sheet').hidden&&$('pjAuto')){
-    $('pjAuto').innerHTML=autoOK?`<span class="ok">● Guardado automático activo</span> <span class="mut">${lastAuto?'· '+ago(lastAuto):''}</span>`:'<span class="alert">● Este navegador no permite el guardado automático. Guarda el proyecto en archivo.</span>';
-    $('pjFile').innerHTML=proj.dirty?`<span class="alert">Hay cambios que no están en un archivo${proj.fileSavedAt?' (último archivo '+ago(proj.fileSavedAt)+')':''}.</span>`:`<span class="mut">${proj.fileSavedAt?'Guardado en archivo '+ago(proj.fileSavedAt)+'.':'Sin cambios.'}</span>`}
+    $('pjAuto').innerHTML=autoOK?`<span class="okdot">●</span> Guardado automático en este navegador <span class="mut">${lastAuto?'· '+ago(lastAuto):''}</span>`:'<span class="alert">● Este navegador no permite el guardado automático. Guarda el proyecto en archivo.</span>';
+    $('pjFile').innerHTML=fileStateHTML();}
 }
-function openProj(confirmFor){
+// ---- project window: clear sections, and an explicit warning before anything replaces the open project ----
+const IC={file:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/>',code:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M10 13l-2 2 2 2M14 13l2 2-2 2"/>',open:'<path d="M3 7h6l2 2h10v10H3z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>'};
+const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+function projSummary(){
+  const pv=pts.length,ed=layers.reduce((n,L)=>n+(L.nEdits||0),0),by={};ents.forEach(e=>{if(e.t!=='rp')by[e.t]=(by[e.t]||0)+1});
+  const words={ln:['línea','líneas'],pl:['polilínea','polilíneas'],pg:['polígono','polígonos'],ci:['círculo','círculos'],ar:['arco','arcos'],tx:['texto','textos']};
+  const draw=Object.entries(by).map(([t,n])=>`${n} ${words[t]?words[t][n>1?1:0]:t}`).join(', ');
+  return{pv,nl:layers.length,lnames:layers.map(L=>L.name),ed,draw,nd:ents.filter(e=>e.t!=='rp').length,nrp:rps().length,osm:!!osm,img:!!img,st:!!(st&&st.a),empty:!pv&&!ents.length&&!layers.length}}
+const plural=(n,a,b)=>`${n} ${n===1?a:b}`;
+function lossList(S){
+  const li=[];
+  if(S.pv)li.push(`<b>${plural(S.pv,'punto','puntos')}</b> en ${plural(S.nl,'capa','capas')}: ${S.lnames.slice(0,3).map(esc).join(', ')}${S.nl>3?` y ${S.nl-3} más`:''}`);
+  else if(S.nl)li.push(`<b>${plural(S.nl,'capa','capas')}</b> sin puntos visibles`);
+  if(S.ed)li.push(`<b>${plural(S.ed,'punto corregido o borrado','puntos corregidos o borrados')} a mano</b>`);
+  if(S.nd)li.push(`<b>Tu dibujo:</b> ${S.draw}`);
+  if(S.nrp)li.push(`<b>${plural(S.nrp,'punto de replanteo','puntos de replanteo')}</b>`);
+  if(S.st)li.push('La estación y la vista atrás configuradas');
+  if(S.osm)li.push('El mapa base de OpenStreetMap descargado');
+  if(S.img)li.push('La imagen de fondo');
+  return li;
+}
+function fileStateHTML(){
+  if(!proj.fileSavedAt)return `<p class="risk bad">${svgI('warn')}<span><b>Este proyecto nunca se ha guardado en un archivo.</b> Solo existe en el guardado automático de este navegador.</span></p>`;
+  if(proj.dirty)return `<p class="risk bad">${svgI('warn')}<span><b>Hay cambios sin guardar en archivo.</b> Tu último archivo es de ${ago(proj.fileSavedAt)}; lo que hiciste después no está en él.</span></p>`;
+  return `<p class="risk ok"><span><b>Todo está guardado en archivo</b> (${ago(proj.fileSavedAt)}).</span></p>`;
+}
+// kind: 'new' | 'open' | 'restore'
+function riskDialog(kind,fileName,onGo){
+  const S=projSummary(),li=lossList(S);
+  const T={new:'¿Empezar un proyecto nuevo vacío?',open:'¿Abrir otro proyecto?',restore:'¿Recuperar el proyecto anterior?'}[kind];
+  const lead={new:'Se quita <b>todo</b> lo que tienes abierto ahora:',open:`Se cerrará lo que tienes abierto y se cargará «${esc(fileName||'')}». Esto se quita:`,restore:'Lo que tienes abierto ahora se cambiará por el proyecto anterior. Esto se quita:'}[kind];
+  const goTxt={new:'Borrar y empezar vacío',open:'Cerrar este y abrir el otro',restore:'Cambiar por el anterior'}[kind];
+  const d=document.createElement('div');d.className='cfm';d.setAttribute('role','alertdialog');d.setAttribute('aria-labelledby','rkT');
+  d.innerHTML=`<div class="cfbox rk"><h3 id="rkT">${T}</h3><p style="margin:0 0 6px">${lead}</p><ul class="loss">${li.map(x=>`<li>${x}</li>`).join('')}</ul>
+    ${fileStateHTML()}
+    <h4 class="rkh">¿Qué puedes hacer?</h4>
+    <div class="rkbtns"><button class="on" data-r="save">${svgI('file')}Guardar una copia primero y luego continuar</button>
+    <label class="ack"><input type="checkbox" id="rkAck"> Entiendo que se quita todo lo de arriba</label>
+    <button class="danger" data-r="go" disabled>${goTxt}</button><button data-r="no">Cancelar, no cambiar nada</button></div>
+    <p class="mut" id="rkMsg" style="margin:8px 0 0;font-size:14px"></p>
+    <div class="keep"><b>No se tocan</b> tus TXT originales ni los archivos que ya guardaste. Si te equivocas, puedes recuperar este proyecto <b>una vez</b> desde Proyecto → «Recuperar el proyecto anterior».</div></div>`;
+  document.body.appendChild(d);d.querySelector('[data-r=no]').focus();
+  const close=()=>d.remove();
+  d.querySelector('#rkAck').onchange=e=>{d.querySelector('[data-r=go]').disabled=!e.target.checked};
+  d.onclick=async e=>{const b=e.target.closest('[data-r]');if(!b){if(e.target===d)close();return}
+    const r=b.dataset.r;if(r==='no')return close();
+    if(r==='save'){b.disabled=true;const ok=await saveProject('html',d.querySelector('#rkMsg'));b.disabled=false;if(!ok){d.querySelector('#rkMsg').textContent='No se guardó la copia, así que no cambié nada.';return}}
+    close();await backupCurrent();onGo()};
+  d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+}
+async function backupCurrent(){const S=projSummary();if(S.empty)return;
+  await IDB.set('backup:prev',{at:Date.now(),name:projStatusName(),pts:S.pv,nd:S.nd,state:sessionState(true)})}
+const projStatusName=()=>proj.name||(layers.length?layers[0].name.replace(/\.[^.]+$/,''):'Proyecto sin nombre');
+let prevBackup=null;
+async function loadBackupInfo(){try{prevBackup=await IDB.get('backup:prev')}catch(e){prevBackup=null}}
+function guarded(kind,fileName,go){if(projSummary().empty)return go();riskDialog(kind,fileName,go)}
+function openProj(){
   sheetMode='proj';$('shT').textContent='Proyecto';
-  const n=layers.length,pc=vis().length;
-  $('shB').innerHTML=`<div class="fld"><label for="pjName">Nombre</label><input id="pjName" type="text" value="${esc(proj.name)}" placeholder="Ej. Lote Kevin Pérez"></div>
-  <p style="margin:10px 0 0;font-size:14px">${n} capa(s), ${pc} puntos, ${ents.length} elemento(s) de dibujo.</p>
-  <p id="pjAuto" style="margin:6px 0 0;font-size:14px"></p><p id="pjFile" style="margin:2px 0 0;font-size:14px"></p>
-  ${confirmFor?`<div class="card" style="margin-top:12px;border-color:var(--warn)"><b>${confirmFor==='new'?'¿Empezar un proyecto nuevo?':'¿Abrir otro proyecto?'}</b><p class="mut" style="margin:4px 0 8px;font-size:14px">Lo que tienes abierto se reemplaza. Guárdalo primero si lo vas a necesitar.</p>
-    <div class="row" style="margin-top:0"><button data-p="saveThen" class="on">Guardar HTML y continuar</button><button data-p="go">Continuar sin guardar</button><button data-p="cancel">Cancelar</button></div></div>`:''}
-  <h3 style="margin:16px 0 4px;font-size:16px">Guardar</h3>
-  <div class="row" style="margin-top:0"><button data-p="html" class="on">Guardar proyecto (HTML)</button><button data-p="json">Guardar proyecto (.json)</button></div>
-  <small class="mut">El HTML se abre solo en cualquier navegador y trae el visor completo. El .json es más liviano y se abre desde aquí con «Abrir proyecto».</small>
-  <h3 style="margin:16px 0 4px;font-size:16px">Abrir o empezar</h3>
-  <div class="row" style="margin-top:0"><label class="file alt" style="min-height:44px">Abrir proyecto<input id="pjOpen" type="file" accept=".html,.htm,.json,application/json,text/html"></label><button data-p="new">Proyecto nuevo (vacío)</button></div>
-  <p class="mut" id="pjMsg" style="margin:8px 0 0;font-size:14px"></p>`;
+  const S=projSummary();
+  const row=(attr,icon,title,sub,cls='')=>`<${attr.startsWith('label')?'label':'button'} class="row2 pjrow ${cls}" ${attr.replace(/^label ?/,'')}><span class="ic">${svgI(icon)}</span><span class="grow"><b>${title}</b><small>${sub}</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>${attr.startsWith('label')?'<input id="pjOpen" type="file" accept=".html,.htm,.json,application/json,text/html" hidden>':''}</${attr.startsWith('label')?'label':'button'}>`;
+  $('shB').innerHTML=`<div class="pjhead"><label for="pjName" class="mut" style="font-size:13px">Nombre del proyecto</label><input id="pjName" type="text" value="${esc(proj.name)}" placeholder="${esc(projStatusName())}">
+    <div class="pjchips"><span>${plural(S.pv,'punto','puntos')}</span><span>${plural(S.nl,'capa','capas')}</span><span>${plural(S.nd,'dibujo','dibujos')}</span>${S.nrp?`<span>${plural(S.nrp,'replanteo','replanteos')}</span>`:''}</div>
+    <p id="pjAuto" style="margin:8px 0 0;font-size:14px"></p><div id="pjFile"></div></div>
+  <h3 class="h3">Guardar una copia en archivo</h3>
+  <p class="mut" style="margin:-4px 4px 6px;font-size:14px">El guardado automático vive solo en este navegador. Un archivo te protege si borras los datos del navegador, cambias de teléfono o quieres compartirlo.</p>
+  ${row('data-p="html"','file','Guardar como visor (.html)','Un solo archivo que se abre en cualquier navegador con todo el visor. El mejor respaldo.')}
+  ${row('data-p="json"','code','Guardar solo los datos (.json)','Más liviano. Se abre desde «Abrir un proyecto guardado».')}
+  <h3 class="h3">Abrir</h3>
+  ${row('label for="pjOpen"','open','Abrir un proyecto guardado','Un .html o .json que guardaste antes desde aquí. Antes de cambiar nada te muestro qué se reemplaza.')}
+  ${prevBackup&&prevBackup.state?row('data-p="restore"','undo','Recuperar el proyecto anterior',`«${esc(prevBackup.name)}» · ${plural(prevBackup.pts,'punto','puntos')}, ${plural(prevBackup.nd||0,'dibujo','dibujos')} · reemplazado ${ago(prevBackup.at)}`):''}
+  <h3 class="h3">Empezar de cero</h3>
+  ${row('data-p="new"','plus','Proyecto nuevo vacío',S.empty?'Ya estás en un proyecto vacío.':'Quita todos los puntos, capas y dibujo. Antes te explico qué se pierde y te dejo guardar una copia.','pjdanger')}
+  <p class="mut" id="pjMsg" style="margin:10px 4px 0;font-size:14px"></p>`;
   $('sheet').hidden=false;projStatus();
 }
-let pendingAct=null,pendingFile=null;
-$('pjBtn').onclick=()=>openProj();
+$('pjBtn').onclick=async()=>{await loadBackupInfo();openProj()};
 $('shB').addEventListener('input',e=>{if(sheetMode==='proj'&&e.target.id==='pjName'){proj.name=e.target.value.trim();save()}});
 $('shB').addEventListener('change',e=>{if(sheetMode!=='proj'||e.target.id!=='pjOpen')return;const f=e.target.files[0];e.target.value='';if(!f)return;
-  if(proj.dirty&&(layers.length||ents.length)){pendingAct='open';pendingFile=f;openProj('open')}else openProjectFile(f,$('pjMsg'))},true);
+  guarded('open',f.name,()=>openProjectFile(f,$('pjMsg')))},true);
 $('shB').addEventListener('click',async e=>{if(sheetMode!=='proj')return;const b=e.target.closest('[data-p]');if(!b)return;const a=b.dataset.p,msg=$('pjMsg');
   if(a==='html'||a==='json'){await saveProject(a,msg);projStatus();return}
-  if(a==='new'){if(proj.dirty&&(layers.length||ents.length)){pendingAct='new';openProj('new')}else startNew();return}
-  if(a==='cancel'){pendingAct=null;pendingFile=null;openProj();return}
-  const run=()=>{if(pendingAct==='new')startNew();else if(pendingAct==='open'&&pendingFile)openProjectFile(pendingFile,msg);pendingAct=null;pendingFile=null};
-  if(a==='go')run();
-  if(a==='saveThen'){const ok=await saveProject('html',msg);if(ok)run();else msg.textContent='No se guardó el archivo; no se reemplazó nada.'}
+  if(a==='new'){if(projSummary().empty){msg.textContent='Ya estás en un proyecto vacío.';return}riskDialog('new',null,()=>{startNew();gpsMsg('Proyecto nuevo. Si te equivocaste: Proyecto → Recuperar el proyecto anterior.')});return}
+  if(a==='restore'){const bk=prevBackup;if(!bk||!bk.state)return;
+    const go=async()=>{applyState(bk.state);proj={pid:bk.state.pid||newPid(),name:bk.state.name||'',dirty:true,fileSavedAt:bk.state.fileSavedAt||null};
+      if(bk.state.view&&bk.state.view.s){view={...bk.state.view};rebuild(false)}else rebuild(true);cadSum();status();fab();autosave();await loadBackupInfo();openProj();$('pjMsg').textContent='Proyecto anterior recuperado.'};
+    guarded('restore',null,go);return}
 },true);
 setInterval(()=>{if(sheetMode==='proj'&&!$('sheet').hidden)projStatus()},5000);
 
@@ -2360,6 +2419,26 @@ details[open]{padding-bottom:12px}
 .offd{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px}.offd input{width:90px;min-height:44px;padding:0 10px;font:inherit;font-size:16px}
 .cadnote{flex-basis:100%;font-weight:500!important;color:var(--mut);font-size:14px}
 .tbar{overflow-x:auto;scrollbar-width:none}.tbar::-webkit-scrollbar{display:none}
+/* project window */
+.pjhead{background:var(--s1);border-radius:24px;padding:14px 16px;margin-bottom:6px}
+.pjhead input{width:100%;font:inherit;font-size:20px!important;font-weight:600;min-height:52px;margin-top:4px;padding:0 14px}
+.pjchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pjchips span{background:var(--s2);border-radius:12px;padding:5px 10px;font-size:14px;font-weight:500}
+.okdot{color:#1e8e3e}:root.dk .okdot{color:#81c995}
+.risk{display:flex;gap:10px;align-items:flex-start;border-radius:16px;padding:10px 12px;margin:10px 0 0;font-size:14px;line-height:1.4}
+.risk svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.risk.bad{background:var(--warnc);color:var(--warn)}.risk.bad b{color:inherit}.risk.ok{background:var(--okc);color:var(--okk)}
+.pjrow{width:100%;text-align:left;display:flex;gap:14px;font:inherit;cursor:pointer}
+.pjrow .grow{flex:1;min-width:0}.pjrow b{display:block;font-size:16px}.pjrow small{display:block;font-size:13px;line-height:1.35;margin-top:2px}
+.pjrow .ic svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pjdanger .ic{background:var(--errc)!important;color:var(--err)!important}.pjdanger b{color:var(--err)}
+.cfbox.rk{max-width:480px;max-height:calc(100vh - 40px);overflow:auto}
+.rk .loss{margin:6px 0 4px;padding-left:20px;font-size:15px;line-height:1.5}.rk .loss li{margin:2px 0}
+.rkh{font-size:16px;margin:14px 0 0}
+.rk .keep{background:var(--s1);border-radius:16px;padding:10px 12px;margin-top:12px;font-size:14px;line-height:1.4;color:var(--mut)}.rk .keep b{color:var(--ink)}
+.rkbtns{display:flex;flex-direction:column;gap:8px;margin-top:14px}.rkbtns button{min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.rkbtns svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.rkbtns button.danger:disabled{opacity:.4}
+.ack{display:flex;gap:10px;align-items:center;font-size:14px;padding:6px 4px;cursor:pointer}.ack input{width:22px;height:22px;accent-color:var(--err)}
 /* toast above an open property sheet */
 body:has(#sheet:not([hidden])) .toast{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
 </style>
