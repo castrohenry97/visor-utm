@@ -1,7 +1,7 @@
 // Visor UTM: service worker. Keeps the app itself available offline.
 // It never stores map tiles or Overpass downloads; OSM data lives inside each project.
-const VERSION = 'visor-utm-v11';
-const APP = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
+const VERSION = 'visor-utm-v13';
+const APP = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/monochrome-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
