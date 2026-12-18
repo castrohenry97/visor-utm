@@ -84,7 +84,7 @@ small,.mut{color:var(--mut);font-size:13px}
   <h2 style="font-size:22px;margin:0 0 10px">El visor no se está ejecutando</h2>
   <p>Estás viendo una vista previa del archivo. Este visor necesita abrirse en un navegador que ejecute su programa.</p>
   <p><b>En iPhone o iPad:</b> la vista previa de Archivos, WhatsApp o Correo no ejecuta programas. Abre el visor desde su enlace web en Safari (versión app web) o desde Claude.</p>
-  <p><b>En Android o PC:</b> ábrelo con Chrome o Edge.</p>
+  <p><b>En Android:</b> toca los tres puntos ⋮ → <b>Abrir con</b> → Brave o Chrome. No necesita internet.</p><p><b>En PC:</b> ábrelo con Chrome, Edge o Brave.</p>
 </div>
 <div class="topbar">
   <button class="cb" id="bMenu" aria-label="Menú: proyecto, capas, geográficas"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -1599,7 +1599,7 @@ function packHTML(client){
   const e={client:client||undefined,osm,pid:client?newPid():proj.pid,name:proj.name,savedAt:Date.now(),layers:layers.map(({name,text,visible,edits})=>({name,text,visible,edits})),cfg:cfg(),img:imgData(),geo:imgGeo,seen,ents,view:{s:view.s,cx:view.cx,cy:view.cy}};
   const el=$('embed'),old=el.textContent,sh=$('sheet').hidden;el.textContent=JSON.stringify(e).replace(/</g,'\\u003c');$('sheet').hidden=true;
   const tw=$('toast').hidden,cw=$('cfm').hidden;$('toast').hidden=true;$('cfm').hidden=true;const lt=document.querySelector('.lptip');if(lt)lt.hidden=true;
-  let html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;$('toast').hidden=tw;$('cfm').hidden=cw;el.textContent=old;$('sheet').hidden=sh;if(window.NOJS)html=html.replace('<div class="topbar">',window.NOJS+'\n<div class="topbar">');return html;
+  let html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;$('toast').hidden=tw;$('cfm').hidden=cw;el.textContent=old;$('sheet').hidden=sh;const nj=client?staticClient(client):window.NOJS;if(nj)html=html.replace('<div class="topbar">',nj+'\n<div class="topbar">');return html;
 }
 const projFile=()=>(proj.name||baseName()||'proyecto').replace(/[^\w\- ]+/g,'').trim()||'proyecto';
 async function saveProject(kind,noteEl){
@@ -1742,6 +1742,50 @@ function clientDetails(e){
   return dl([['Texto',esc(e.s)]]);
 }
 
+
+// ---- static client copy: readable even where the file's program can't run (Android HTML viewer, WhatsApp/Files preview) ----
+function staticClient(info){
+  const P=vis(),E=ents.filter(e=>e.t!=='tx'||e.s),xs=[],ys=[];
+  P.forEach(p=>{xs.push(p.E);ys.push(p.N)});E.forEach(e=>{(e.v||[e]).forEach(q=>{const r=e.t==='ci'?e.r:0;xs.push(q.E-r,q.E+r);ys.push(q.N-r,q.N+r)})});
+  let svg='';
+  if(xs.length){
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),ext=Math.max(x1-x0,y1-y0,1),pad=ext*.06,W=x1-x0+2*pad,H=y1-y0+2*pad,X=e=>(e-x0+pad).toFixed(3),Y=n=>(y1+pad-n).toFixed(3),fs=ext/55,r=ext/320;
+    const k=Math.pow(10,Math.floor(Math.log10(ext/4))),sb=[1,2,5].map(m=>m*k).filter(v=>v<=ext/3).pop()||k;
+    let g='';
+    E.forEach((e,i)=>{
+      if(isPath(e)&&e.v.length>1){const d=e.v.map((q,j)=>(j?'L':'M')+X(q.E)+' '+Y(q.N)).join(' ')+(isClosed(e)?' Z':'');
+        g+=`<path d="${d}" fill="${isClosed(e)?'rgba(14,165,140,.18)':'none'}" stroke="#0a7d6a" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+        if(isClosed(e)&&e.v.length>2){const cx=e.v.reduce((s,q)=>s+q.E,0)/e.v.length,cy=e.v.reduce((s,q)=>s+q.N,0)/e.v.length;g+=`<text x="${X(cx)}" y="${Y(cy)}" font-size="${(fs*1.2).toFixed(3)}" text-anchor="middle" fill="#064e43" font-weight="700">${esc(fmtA(plArea(e)).split(' (')[0])}</text>`}}
+      else if(e.t==='ci')g+=`<circle cx="${X(e.E)}" cy="${Y(e.N)}" r="${e.r}" fill="none" stroke="#0a7d6a" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+      else if(e.t==='rp')g+=`<path d="M${X(e.E)} ${Y(e.N)} m${-r*2} 0 h${r*4} m${-r*2} ${-r*2} v${r*4}" stroke="#b45309" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="${X(e.E)}" y="${Y(e.N)}" dx="${r*3}" dy="${-r*2}" font-size="${fs.toFixed(3)}" fill="#b45309">${esc(e.name)}</text>`;
+      else if(e.t==='tx')g+=`<text x="${X(e.E)}" y="${Y(e.N)}" font-size="${Math.max(fs,e.h||0).toFixed(3)}" fill="#111">${esc(e.s)}</text>`;
+    });
+    const lab=P.length<=400;
+    P.forEach(p=>{g+=`<circle cx="${X(p.E)}" cy="${Y(p.N)}" r="${r.toFixed(3)}" fill="#c2410c"/>`+(lab?`<text x="${X(p.E)}" y="${Y(p.N)}" dx="${(r*1.6).toFixed(3)}" dy="${(-r*1.2).toFixed(3)}" font-size="${(fs*.8).toFixed(3)}" fill="#333">${esc(p.name)}</text>`:'')});
+    const nx=(W*.06).toFixed(3),ny=(H*.04).toFixed(3),bx=W*.06,by=H-pad*.4;
+    g+=`<g transform="translate(${nx} ${(+ny+fs*2).toFixed(3)})"><path d="M0 ${-fs*2} L${fs*.7} 0 L0 ${-fs*.6} L${-fs*.7} 0Z" fill="#111"/><text y="${fs*1.3}" font-size="${fs}" text-anchor="middle" font-weight="700">N</text></g>`;
+    g+=`<path d="M${bx} ${by} h${sb}" stroke="#111" stroke-width="3" vector-effect="non-scaling-stroke"/><text x="${bx+sb/2}" y="${by-fs*.5}" font-size="${fs}" text-anchor="middle">${sb} m</text>`;
+    svg=`<svg viewBox="0 0 ${W.toFixed(3)} ${H.toFixed(3)}" style="width:100%;height:auto;max-height:75vh;background:#f6f8f7;border:1px solid #ccd;border-radius:10px;font-family:system-ui,sans-serif" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+  }
+  const P2=ents.filter(isPath),cl=P2.filter(isClosed),op=P2.filter(e=>!isClosed(e)),ci=ents.filter(e=>e.t==='ci'),A=cl.reduce((s,e)=>s+plArea(e),0);
+  const card=(v,l)=>`<div style="flex:1 1 120px;border:1px solid #ccd;border-radius:10px;padding:8px 10px"><b style="font-size:20px;display:block">${v}</b><small style="color:#555">${l}</small></div>`;
+  const tb='style="width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px"',td='style="border-bottom:1px solid #dde;padding:4px 6px;text-align:left;white-space:nowrap"';
+  const T=(h,rows)=>`<div style="overflow:auto"><table ${tb}><tr>${h.map(x=>`<th ${td}>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td ${td}>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  let det='';
+  [...cl,...op].forEach((e,i)=>{const c=isClosed(e),v=e.v,n=v.length,m=c?n:n-1,rows=[];for(let k=0;k<m;k++){const a=v[k],b=v[(k+1)%n];rows.push([esc(vLabel(a,k))+'–'+esc(vLabel(b,(k+1)%n)),dist(a,b).toFixed(3),dms(azim(a,b)),rumbo(azim(a,b))])}
+    det+=`<h3 style="font-size:17px;margin:14px 0 2px">${esc(e.nm||TYPE[e.t]+' '+(i+1))}</h3><div style="color:#444">${c?`Área <b>${fmtA(plArea(e))}</b> · perímetro <b>${plLen(e).toFixed(2)} m</b>`:`Longitud <b>${plLen(e).toFixed(2)} m</b>`}</div>`+T(['Lado','Dist. (m)','Azimut','Rumbo'],rows)+T(['Vértice','Este','Norte'],v.map((q,k)=>[esc(vLabel(q,k)),f3(q.E),f3(q.N)]))});
+  ci.forEach((e,i)=>det+=`<h3 style="font-size:17px;margin:14px 0 2px">${esc(e.nm||'Círculo '+(i+1))}</h3><div style="color:#444">Centro E ${f3(e.E)} · N ${f3(e.N)} · radio ${e.r.toFixed(3)} m · área ${fmtA(Math.PI*e.r*e.r)}</div>`);
+  const d=info.at?new Date(info.at).toLocaleDateString():'',nm=proj.name||(layers[0]?layers[0].name.replace(/\.[^.]+$/,''):'Levantamiento');
+  return `<div id="nojs" style="position:fixed;inset:0;z-index:99;background:#fff;color:#111;padding:16px;font:16px/1.45 system-ui,sans-serif;overflow:auto">
+<h1 style="font-size:22px;margin:0">${esc(nm)}</h1>
+<div style="margin:6px 0 12px;padding:8px 10px;border-radius:10px;background:#e7f6f2;border:1px solid #9fd8c9"><b>Levantamiento aprobado</b> · ${esc(info.by||'')}${d?' · '+esc(d):''}${info.note?`<div style="margin-top:4px">${esc(info.note)}</div>`:''}</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${card(P.length,'puntos')}${cl.length?card(A>=10000?(A/10000).toFixed(4)+' ha':A.toFixed(1)+' m²','área total'):''}${op.length?card(op.reduce((s,e)=>s+plLen(e),0).toFixed(1)+' m','longitud de líneas'):''}</div>
+${svg}
+<p style="font-size:13px;color:#555;margin:4px 0 0">Coordenadas UTM zona ${esc(String(cfg().zone||15))}N, en metros.</p>
+${det?`<h2 style="font-size:19px;margin:18px 0 0">Detalles</h2>${det}`:''}
+<p style="font-size:13px;color:#666;border-top:1px solid #dde;padding-top:10px;margin-top:18px">Esta es la versión de lectura. Para mover y acercar el plano, abre el archivo con un navegador (Chrome, Brave o Edge): en Android toca los tres puntos ⋮ → <b>Abrir con</b> → Brave o Chrome. No necesita internet.</p>
+</div>`;
+}
 // ---- client (view-only) version ----
 function isClient(){return document.body.classList.contains('client')}
 function clientSetup(info){
