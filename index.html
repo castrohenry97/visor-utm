@@ -2285,6 +2285,47 @@ function applyTheme(){const p=themePref(),d=p==='dark'||(p==='auto'&&darkMQ.matc
 darkMQ.addEventListener?.('change',applyTheme);
 document.addEventListener('click',e=>{const b=e.target.closest('#themeSeg [data-th]');if(!b)return;try{localStorage.setItem('visorTheme',b.dataset.th)}catch(_){}applyTheme()});
 applyTheme();
+// ---- compact mode for short phone screens ----
+{const B=document.body,T=document.querySelector('.tools'),sc=$('scale'),tb=$('tbar');
+ const m=document.createElement('button');m.id='tMore';m.setAttribute('aria-label','Capas, GPS y Ver todo');
+ m.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>';T.prepend(m);
+ m.onclick=e=>{e.stopPropagation();T.classList.toggle('open')};
+ ['bLayers','tGps','zFit'].forEach(id=>$(id).addEventListener('click',()=>setTimeout(()=>T.classList.remove('open'),50)));
+ const p=document.createElement('button');p.className='cb';p.id='bPlusTop';p.setAttribute('aria-label','Agregar datos: TXT, mapa base, ortofoto');
+ p.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';$('bShare').before(p);p.onclick=()=>$('bPlus').click();
+ const place=()=>{if(!B.classList.contains('cmp')||!tb.offsetWidth){sc.style.cssText='';return}
+  const r=tb.getBoundingClientRect(),d=sc.offsetParent?sc.offsetParent.getBoundingClientRect():null,w=sc.offsetWidth;
+  if(d&&r.right+8+w<innerWidth-8){sc.style.left=(r.right-d.left+8)+'px';sc.style.top=(r.top-d.top+(r.height-sc.offsetHeight)/2)+'px';sc.style.bottom='auto'}else sc.style.cssText=''};
+ const set=()=>{const on=location.hash.includes('cmp')||(innerHeight<=700&&innerWidth<640);B.classList.toggle('cmp',on);if(!on)T.classList.remove('open');requestAnimationFrame(place)};
+ set();addEventListener('resize',set);new ResizeObserver(place).observe(tb);
+ const lab=document.createElement('div');lab.className='taplab';B.append(lab);let tm;
+ const name=b=>{const s=b.querySelector('span');const t=s?s.textContent:[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();return(t||b.getAttribute('aria-label')||'').split(':')[0].trim()};
+ document.addEventListener('click',e=>{if(!B.classList.contains('cmp'))return;const b=e.target.closest('.tbar button,.bnav button,.tools button,#bPlusTop');if(!b)return;const n=name(b);if(!n)return;
+  lab.textContent=n;lab.classList.add('on');const r=b.getBoundingClientRect(),lw=lab.offsetWidth/2+8;
+  lab.style.left=Math.min(innerWidth-lw,Math.max(lw,r.left+r.width/2))+'px';lab.style.top=(r.top<90?r.bottom+30:r.top-6)+'px';
+  clearTimeout(tm);tm=setTimeout(()=>lab.classList.remove('on'),1000)},true);
+}
+// ---- system back: close the top layer; double back to leave ----
+{let armed=0;const H={vu:1};
+ const guard=()=>{if(!(history.state&&history.state.vu))history.pushState(H,'')};
+ const backStep=()=>{
+  const rk=[...document.querySelectorAll('.cfm')].find(d=>d.id!=='cfm');if(rk){rk.remove();return true}
+  if(!$('cfm').hidden){$('cfNo').click();return true}
+  if(!$('sheet').hidden){closeSheet();return true}
+  const T=document.querySelector('.tools');if(T.classList.contains('open')){T.classList.remove('open');return true}
+  if(draft.length||meas.length||txPos||ciC){draft=[];meas=[];txPos=null;ciC=null;status();draw();return true}
+  if(tool!=='sel'){setTool('sel');return true}
+  if(!MODES.includes(ptab)){openPanel(mode);return true}
+  if(sheetState==='full'||sheetState==='half'){setSheet(DEF_SHEET[mode]||'peek');return true}
+  if(mode!=='revisar'){openPanel('revisar');return true}
+  return false};
+ addEventListener('popstate',()=>{
+  if(backStep()){armed=0;guard();return}
+  if(Date.now()-armed<2000){history.back();return}
+  armed=Date.now();gpsMsg('Vuelve atrás otra vez para salir del visor.');guard()});
+ addEventListener('pointerdown',guard,{capture:true,passive:true});
+ window.__back=backStep;
+}
 if(location.hash==='#t')window.__T={v3:()=>v3,dr:()=>dr,drOffset:(...a)=>drOffset(...a),drReduce:(...a)=>drReduce(...a),drKml:()=>drKml(),vis:()=>vis(),get ents(){return ents},set ents(v){ents=v},setTool:t=>setTool(t),tapW:(E,N)=>{const[x,y]=toS(E,N);tap(x,y)},fitW:L=>fitTo(L),cad:o=>{if('std' in o){cadStd=o.std}if(o.edges)cadEdges=new Set(o.edges);if('phase' in o)cadPhase=o.phase;if('d' in o)offD=o.d;if('thru' in o)offThru=o.thru;if('multi' in o)offMulti=o.multi},note:()=>cadNote,dxf:()=>dxf(),openPanel:(...a)=>openPanel(...a),draw:()=>draw(),after:()=>after()};
 ['v3tin','v3stem','v3nm','v3cad','tNames','tCodes','bSnap','bOrtho'].forEach(id=>{const b=$(id);if(b)b.classList.add('tg')});
 // ---- start ----
@@ -2680,6 +2721,32 @@ td.gm{font-variant-numeric:tabular-nums;white-space:nowrap}
 .mapbox:not(.m3d) .v3tb,.mapbox:not(.m3d) .v3m{display:none}
 body.client [data-v3t=draw]{display:none}
 @media (min-width:900px),(min-width:640px) and (orientation:landscape){.v3m{bottom:72px;right:auto;width:420px}}
+/* compact mode: short phone screens (≤700 px tall, portrait) */
+body.cmp{--navh:56px}
+body.cmp .bnav{height:56px!important;padding:5px!important;border-radius:28px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}
+body.cmp .bnav button{height:46px!important;min-height:46px!important;padding:0 14px!important;border-radius:23px}
+body.cmp .bnav button:not(.on) span{display:none}
+body.cmp .tbar{padding:4px!important;margin:0 8px 6px!important}
+body.cmp .tbar button{font-size:0!important;min-width:44px!important;min-height:44px!important;border-radius:22px!important;gap:0!important}
+body.cmp .tbar button svg{width:22px;height:22px}
+body.cmp .tbar .sep{margin:6px 2px}
+body.cmp .scale{font-size:12px;padding:3px 8px}
+body.cmp .fabplus{display:none!important}
+#bPlusTop,#tMore{display:none}
+body.cmp #bPlusTop{display:grid!important;place-items:center;background:var(--pc)!important;color:var(--onpc)!important}
+body.cmp .topbar{gap:6px!important;left:8px!important;right:8px!important}
+body.cmp .topbar .cb{width:42px!important;height:42px!important;min-height:42px!important;flex:none}
+body.cmp .pill{min-height:48px!important;padding:4px 8px 4px 12px!important}
+body.cmp .pill::after{right:10px}
+body.cmp .pill b{font-size:15px!important}body.cmp .pill small{font-size:12px!important}
+body.cmp .pill b,body.cmp .pill small{padding-right:14px!important}
+body.cmp .tools{gap:6px!important}
+body.cmp .tools button{width:40px!important;height:40px!important;min-height:40px!important}
+body.cmp .tools:not(.open) #bLayers,body.cmp .tools:not(.open) #tGps,body.cmp .tools:not(.open) #zFit{display:none!important}
+body.cmp #tMore{display:grid!important;place-items:center}
+body.cmp .tools.open #tMore{background:var(--pc)!important;color:var(--onpc)}
+.taplab{position:fixed;z-index:60;background:var(--ink,#1b1b1f);color:var(--bg,#fff);font:600 12px/1 system-ui,sans-serif;padding:6px 9px;border-radius:8px;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;opacity:0;transition:opacity .15s}
+.taplab.on{opacity:.92}
 /* toast above an open property sheet */
 body:has(#sheet:not([hidden])) .toast{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
 </style>
