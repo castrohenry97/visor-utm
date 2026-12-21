@@ -1,7 +1,7 @@
 {
-  "name": "Visor de levantamiento UTM",
-  "short_name": "Visor UTM",
-  "description": "Revisión de levantamientos topográficos en UTM: puntos de estación total y GNSS, dibujo CAD, replanteo, vista 3D y KML para dron.",
+  "name": "UTM Total",
+  "short_name": "UTM Total",
+  "description": "Herramientas topográficas en un solo lugar: revisión de levantamientos de estación total y GNSS, dibujo CAD, replanteo, vista 3D, coordenadas geográficas y planes de vuelo KML.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

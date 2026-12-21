@@ -1,4 +1,4 @@
-# Visor UTM: app web (PWA)
+# UTM Total: app web (PWA)
 
 Esta carpeta es el visor como aplicación web instalable. Funciona en Android, iPhone, iPad y PC (Chrome o Edge), y sigue funcionando sin internet después de la primera apertura.
 
