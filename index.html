@@ -88,7 +88,7 @@ small,.mut{color:var(--mut);font-size:13px}
 </div>
 <div class="topbar">
   <button class="cb" id="bMenu" aria-label="Menú: proyecto, capas, geográficas"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <button class="pill" id="pjBtn" aria-label="Proyecto: guardar, abrir o nuevo"><b><span>Proyecto nuevo</span></b><small id="ttlInfo">Toca + para cargar tus TXT</small></button>
+  <button class="pill" id="pjBtn" aria-label="Proyecto: guardar, abrir o nuevo"><b><span>Proyecto nuevo</span></b><small id="ttlInfo">Sin puntos cargados</small></button>
   <button class="cb" id="bShare" aria-label="Enviar o guardar: estación, CAD, dron, proyecto"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg></button>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -174,6 +174,8 @@ button,.file,[data-tab]{-webkit-touch-callout:none;-webkit-user-select:none;user
     <div class="v3rot"><button id="v3rl" aria-label="Girar a la izquierda">⟲</button><button id="v3up" aria-label="Subir vista">▲</button><button id="v3dn" aria-label="Bajar vista">▼</button><button id="v3rr" aria-label="Girar a la derecha">⟳</button><button id="v3fit" aria-label="Ajustar">⤢</button></div>
     <div class="v3leg" id="v3leg"></div>
     <div class="v3card" id="v3card" hidden><div id="v3info"></div><button id="v3props">Propiedades</button></div>
+    <div class="v3m" id="v3m" hidden></div>
+    <div class="v3tb" id="v3tb" role="toolbar" aria-label="Herramientas 3D"><button data-v3t="view" class="on" aria-label="Girar y elegir"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg><span>Girar</span></button><button data-v3t="meas" aria-label="Medir"><svg viewBox="0 0 24 24"><path d="M4 18L18 4"/><circle cx="4" cy="18" r="2"/><circle cx="18" cy="4" r="2"/><path d="M4 22h6M20 10v6" stroke-dasharray="2 2"/></svg><span>Medir</span></button><button data-v3t="draw" aria-label="Dibujar en 3D"><svg viewBox="0 0 24 24"><path d="M3 19l5-9 5 4 7-10"/><circle cx="3" cy="19" r="1.6"/><circle cx="8" cy="10" r="1.6"/><circle cx="13" cy="14" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg><span>Dibujar</span></button></div>
   </div>
   <div class="tools">
     <button id="bLayers" aria-label="Capas, nombres y códigos"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
@@ -264,8 +266,8 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
 <section class="panel" data-p="datos">
   <h2>Agregar al proyecto</h2>
   <div class="big2">
-    <label class="tile"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg><b>Abrir TXT</b><small>Estación o GNSS, varios a la vez</small><input id="fTxt" type="file" multiple></label>
-    <button class="tile" id="bPasteOpen"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2h6v2"/></svg><b>Pegar texto</b><small>Copiado de otra app</small></button>
+    <label class="tile"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg><b>Abrir TXT</b><small>Estación total o GNSS; un archivo por capa</small><input id="fTxt" type="file" multiple></label>
+    <button class="tile" id="bPasteOpen"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V2h6v2"/></svg><b>Pegar texto</b><small>Mismo formato del TXT</small></button>
   </div>
   <div class="pastebox" id="pasteBox" hidden>
     <textarea id="txt" spellcheck="false" aria-label="Contenido del archivo" placeholder="1,E0,699722.717,1662441.579,2029.918"></textarea>
@@ -273,7 +275,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
   </div>
   <div class="row2">
     <div class="ic blue"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></div>
-    <div class="grow"><b>Mapa base OpenStreetMap</b><small>Calles, edificios y ríos alrededor de tus puntos, para usar sin internet. Solo necesitas conexión al descargar.</small>
+    <div class="grow"><b>Mapa base OpenStreetMap</b><small>Vectores de calles, edificaciones, ríos y vegetación dentro del margen alrededor de los puntos. Se guardan en el proyecto: la descarga requiere conexión, el uso no.</small>
       <div class="row"><label class="mut" for="osmM">Margen</label><span class="unit"><input id="osmM" type="number" inputmode="numeric" min="10" max="5000" step="10" value="250" aria-label="Margen en metros"><span>m</span></span><small class="mut" id="osmArea"></small></div>
       <div class="row qm" id="osmQuick"><button data-m="50">50 m</button><button data-m="100">100 m</button><button data-m="250">250 m</button><button data-m="500">500 m</button><button data-m="1000">1 km</button></div>
       <div class="row"><button id="bOsmGet" class="on">Descargar</button><button id="bOsmCancel" hidden>Cancelar</button></div>
@@ -298,7 +300,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
   </div>
   <div class="row2">
     <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></div>
-    <div class="grow"><b>Cómo leer los TXT</b><small>Casi siempre basta con automático.</small>
+    <div class="grow"><b>Formato de los TXT</b><small>En automático, el orden de columnas se identifica fila por fila según los rangos UTM.</small>
       <div class="row">
         <select id="order" aria-label="Orden de columnas"><option value="auto">Columnas: automático</option><option value="PENZC">P, E, N, Z, Código</option><option value="PNEZC">P, N, E, Z, Código</option><option value="PCENZ">P, Código, E, N, Z</option><option value="PCNEZ">P, Código, N, E, Z</option></select>
         <select id="zone" aria-label="Zona UTM"><option value="15">Zona 15N</option><option value="16">Zona 16N</option></select>
@@ -309,8 +311,8 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
 
 <section class="panel" data-p="dibujo">
   <h2>Dibujo</h2>
-  <p class="lead">Elige una herramienta en la barra de abajo del mapa. Toca un elemento y luego «Propiedades» para editarlo.</p>
-  <details class="card"><summary>Desfase, Recortar y Alargar (como en AutoCAD)</summary>
+  <p class="lead">Líneas, polilíneas, polígonos, círculos, arcos y textos en coordenadas UTM, con referencias a objetos y rastreo polar. Las propiedades de cada entidad dan longitudes, áreas, rumbos, azimutes y el cuadro de construcción.</p>
+  <details class="card"><summary>Desfase, Recortar y Alargar (OFFSET · TRIM · EXTEND)</summary>
     <p><b>Desfase</b> (OFFSET): escribe la distancia, toca el objeto y luego el lado donde va la copia. Con «Por punto» la copia pasa por donde tocas; con «Varias» sigues copiando desde la última. Funciona con líneas, polilíneas, polígonos, círculos y arcos.</p>
     <p><b>Recortar</b> (TRIM): toca la parte que sobra y se corta en los cruces más cercanos. Si el objeto no cruza nada, se borra completo, igual que en AutoCAD (modo rápido). Un círculo recortado queda como arco.</p>
     <p><b>Alargar</b> (EXTEND): toca cerca del extremo y se alarga hasta el primer objeto que encuentre en esa dirección.</p>
@@ -328,14 +330,14 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
     <div class="card">
       <h2>Ayudas de dibujo</h2>
       <div class="big"><button id="bOsCfg2">Referencias a objetos y rastreo polar</button></div>
-      <p class="mut" style="margin:10px 0 0">Refs. enciende o apaga el imán. Orto fija ángulos de 90°. Con dos dedos haces zoom y con uno mueves el dibujo en cualquier herramienta.</p>
+      <p class="mut" style="margin:10px 0 0"><b>Refs</b>: referencias a objetos (extremo, punto medio, intersección, centro, cuadrante, perpendicular, tangente, cercano). <b>Orto</b>: restringe a 0°, 90°, 180° y 270°. <b>Polar</b>: rastreo por incrementos de ángulo configurables.</p>
     </div>
   </div>
 </section>
 
 <section class="panel" data-p="replanteo">
   <h2>Replanteo</h2>
-  <p class="lead">Toca el mapa con la herramienta Replanteo, o agrega puntos aquí. Exporta el TXT para cargarlo en la estación.</p>
+  <p class="lead">Puntos por coordenadas, por distancia y azimut desde un punto conocido, o marcados en el plano. Con estación y vista atrás definidas, cada punto incluye ángulo horizontal a la derecha y distancia horizontal; el TXT se carga en la estación.</p>
   <div class="card" id="rpCard">
     <div id="rpTable" class="rplist"></div>
     <details>
@@ -375,7 +377,8 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
 
 <section class="panel" data-p="3d">
   <h2>Vista 3D</h2>
-  <p class="lead">Arrastra con un dedo para girar, con dos para acercar y mover. Toca una letra de la brújula para mirar desde ese lado, o «TOP» para la planta.</p>
+  <p class="lead">Modelo de puntos y superficie TIN (triangulación de Delaunay) con exageración vertical ajustable. Un dedo gira, dos acercan y desplazan; la brújula orienta la vista a N, S, E, O o planta.</p>
+  <p class="lead"><b>Medir</b>: distancia inclinada y horizontal, desnivel, pendiente y azimut entre dos puntos; con la superficie (TIN) activa, también cota interpolada en cualquier lugar del terreno. <b>Dibujar</b>: polilíneas y polígonos con la cota de cada vértice, que se exportan al DXF como polilíneas 3D.</p>
   <div class="cols">
     <div class="card">
       <h2>Vistas</h2>
@@ -410,29 +413,34 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
   <div id="layerList"></div>
   <div class="row"><button id="bSeen">Marcar todo como revisado</button><button id="bClear">Quitar todas</button></div>
   <h3 class="h3">Códigos</h3>
-  <small class="mut">Toca un código para unir sus puntos con línea, en el orden en que se levantaron.</small>
+  <small class="mut">Un código activo une sus puntos con una línea en el orden de levantamiento; esas líneas pasan al DXF y pueden convertirse en polilíneas.</small>
   <div class="row" id="codeList"></div>
 </section>
 
 <section class="panel" data-p="exportar">
   <h2>Enviar o guardar</h2>
-  <p class="lead">Sale todo lo visible: capas encendidas, dibujo y replanteo.</p>
+  <p class="lead">Se exportan las capas visibles, el dibujo y los puntos de replanteo.</p>
   <div class="row2">
     <div class="ic green"><svg viewBox="0 0 24 24"><path d="M12 3v6M8 21l4-12 4 12"/><rect x="9" y="5" width="6" height="4"/></svg></div>
     <div class="grow"><b>A la estación total</b><small id="rpMsg">TXT de replanteo. Si un punto no tiene cota, sale con 0.000.</small>
-      <div class="row"><select id="rpFmt" aria-label="Formato del TXT"><option value="PCENZ">P, Código, E, N, Z (como tu archivo)</option><option value="PENZC">P, E, N, Z, Código</option><option value="PNEZC">P, N, E, Z, Código</option></select></div>
+      <div class="row"><select id="rpFmt" aria-label="Formato del TXT"><option value="PCENZ">P, Código, E, N, Z (orden de origen)</option><option value="PENZC">P, E, N, Z, Código</option><option value="PNEZC">P, N, E, Z, Código</option></select></div>
       <div class="row"><button id="bRpTxt" class="on">Guardar TXT</button><button id="bRpCopy">Copiar</button></div>
     </div>
   </div>
   <div class="row2">
     <div class="ic red"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13"/></svg></div>
-    <div class="grow"><b>A AutoCAD / Civil 3D</b><small id="copyMsg">DXF con capas por código, dibujo, replanteo y OpenStreetMap.</small>
-      <div class="row"><button id="bDxf" class="on">Guardar DXF</button><button id="bKml">Copiar KML</button></div>
+    <div class="grow"><b>A AutoCAD / Civil 3D</b><small id="copyMsg">DXF R12: una capa por código, dibujo (polilíneas 3D cuando tienen cota), replanteo y OpenStreetMap.</small>
+      <div class="row"><button id="bDxf" class="on">Guardar DXF</button><button id="bKml">Copiar KML (Google Earth)</button></div>
     </div>
   </div>
-  <div class="row2 go" data-go="geo">
+  <div class="row2 go" data-go="dron">
     <div class="ic blue"><svg viewBox="0 0 24 24"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></div>
-    <div class="grow"><b>Al dron y coordenadas geográficas</b><small>KML para Autel, conversión UTM ↔ geográficas y CSV en grados</small></div>
+    <div class="grow"><b>Plan de vuelo para dron</b><small>Polígono de mapeo o ruta de waypoints en KML (WGS84) con edición de vértices y margen de seguridad. Compatible con las apps de vuelo que importan KML.</small></div>
+    <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </div>
+  <div class="row2 go" data-go="geo">
+    <div class="ic blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></div>
+    <div class="grow"><b>Coordenadas geográficas</b><small>Latitud y longitud en formato de Google Maps, grados-minutos-segundos y CSV</small></div>
     <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
   </div>
   <div class="row2">
@@ -453,44 +461,43 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
 
 <section class="panel" data-p="geo">
   <h2>Coordenadas geográficas</h2>
-  <p class="lead">Convierte de UTM (zona elegida en Datos) a latitud y longitud WGS84, y arma el KML para el dron.</p>
+  <p class="lead">UTM a WGS84 con la zona elegida en Datos. El formato Google Maps («latitud, longitud» en grados decimales) se pega tal cual en el buscador de Maps o de Google Earth.</p>
   <div class="cols">
-    <div class="card">
-      <h2>KML para el dron</h2>
-      <div class="row" style="margin-top:0"><label class="mut" for="kEl">Elemento</label><select id="kEl" style="flex:1"></select></div>
-      <div class="row"><label class="mut" for="kTyp">Tipo</label><select id="kTyp"><option value="pg">Polígono (misión poligonal)</option><option value="wp">Ruta de waypoints</option><option value="pt">Puntos sueltos</option></select></div>
-      <div class="row"><input id="kName" type="text" placeholder="Nombre de la misión" aria-label="Nombre de la misión" value="mision"><button id="bKmlDrone" class="on">Exportar KML</button></div>
-      <small id="kMsg" class="mut"></small>
-      <p class="mut" style="margin:10px 0 0;font-size:14px">Sale un solo elemento por archivo, en longitud y latitud WGS84, sin alturas, que es lo que mejor importa Autel Explorer. El elemento elegido se marca en azul en el mapa. En Android, copia el KML a la carpeta que lee Autel Explorer y usa el botón de importar en Misión.</p>
-    </div>
     <div class="card">
       <h2>Convertir un punto</h2>
       <div class="row" style="margin-top:0"><input id="cvE" type="number" step="any" inputmode="decimal" placeholder="Este" aria-label="Este"><input id="cvN" type="number" step="any" inputmode="decimal" placeholder="Norte" aria-label="Norte"><button id="bCv1" class="on">UTM → Geo</button></div>
       <div class="row"><input id="cvLa" type="number" step="any" inputmode="decimal" placeholder="Latitud (15.0234)" aria-label="Latitud"><input id="cvLo" type="number" step="any" inputmode="decimal" placeholder="Longitud (-91.1567)" aria-label="Longitud"><button id="bCv2" class="on">Geo → UTM</button></div>
-      <div class="row"><label class="osb" style="min-height:36px"><input type="checkbox" id="cvW" checked>Longitud oeste (si la escribes positiva, se vuelve negativa)</label></div>
+      <div class="row"><label class="osb" style="min-height:36px"><input type="checkbox" id="cvW" checked>Hemisferio oeste: longitud con signo negativo</label></div>
       <div id="cvOut" style="margin-top:8px"></div>
     </div>
     <div class="card wide" style="grid-column:1/-1">
       <h2>Tabla en geográficas</h2>
-      <div class="row" style="margin-top:0"><select id="gSrc" aria-label="Fuente" style="flex:1"></select><select id="gFmt" aria-label="Formato"><option value="dec">Grados decimales</option><option value="dms">Grados, min, seg</option></select></div>
+      <div class="row" style="margin-top:0"><select id="gSrc" aria-label="Fuente" style="flex:1 1 100%;min-width:0"></select><select id="gFmt" aria-label="Formato" style="flex:1 1 100%"><option value="gm">Google Maps</option><option value="dec">Grados decimales (columnas)</option><option value="dms">Grados, minutos, segundos</option></select></div>
       <div class="row"><button id="bGeoCsv" class="on">Exportar CSV</button><button id="bGeoCopy">Copiar tabla</button><span id="gMsg" class="mut"></span></div>
       <div class="scroll"><table id="gTable"></table></div>
     </div>
   </div>
 </section>
 
+
+<section class="panel" data-p="dron">
+  <h2>Plan de vuelo para dron</h2>
+  <div class="dstp" id="drSteps"></div>
+  <div id="drBody"></div>
+</section>
 <section class="panel" data-p="menu">
   <h2>Menú</h2>
   <div class="mlist">
-    <button data-go="proj"><b>Proyecto</b><small>Nombre, guardar, abrir o empezar uno nuevo</small></button>
-    <button data-go="datos"><b>Agregar datos</b><small>TXT, pegar texto, mapa base e imagen de fondo</small></button>
-    <button data-go="archivos"><b>Capas y códigos</b><small>Qué se muestra, nombres, líneas por código</small></button>
-    <button data-go="exportar"><b>Enviar o guardar</b><small>Estación, CAD, dron y proyecto</small></button>
-    <button data-go="geo"><b>Coordenadas geográficas</b><small>Convertir, tabla en grados y KML para el dron</small></button>
+    <button data-go="proj"><b>Proyecto</b><small>Archivo del proyecto, respaldo y recuperación</small></button>
+    <button data-go="datos"><b>Agregar datos</b><small>TXT, mapa base OpenStreetMap, ortofoto y formato de columnas</small></button>
+    <button data-go="archivos"><b>Capas y códigos</b><small>Visibilidad por archivo, etiquetas y líneas por código</small></button>
+    <button data-go="exportar"><b>Enviar o guardar</b><small>Estación total, DXF para CAD, versión para el cliente</small></button>
+    <button data-go="dron"><b>Plan de vuelo para dron</b><small>Polígono de mapeo o waypoints en KML, con margen de seguridad</small></button>
+    <button data-go="geo"><b>Coordenadas geográficas</b><small>Formato Google Maps, grados-minutos-segundos y CSV</small></button>
   </div>
   <h3 class="h3">Apariencia</h3>
   <div class="seg" id="themeSeg" role="radiogroup" aria-label="Tema"><button data-th="auto">Automático</button><button data-th="light">Claro</button><button data-th="dark">Oscuro</button></div>
-  <p class="mut" style="font-size:14px">Ayuda: mantén presionado cualquier botón 3 segundos para saber qué hace.</p>
+  <p class="mut" style="font-size:14px">Mantén presionado un botón 3 segundos para ver su función.</p>
 </section>
 
 </div></div>
@@ -610,7 +617,7 @@ function rebuild(refit){
   });
   if(selPt)selPt=pts.find(p=>p.li===selPt.li&&p.ln===selPt.ln)||null;
   renderLayers();renderCodes();analyze();renderRp();if(typeof projStatus==='function')projStatus();if(ptab==='3d')render3d();if(ptab==='geo')renderGeo();
-  if(!pts.length)$('ttlInfo').textContent=layers.length?'Sin puntos visibles':'Toca + para cargar tus TXT';
+  if(!pts.length)$('ttlInfo').textContent=layers.length?'Sin puntos visibles':'Sin puntos cargados';
   if(refit)fit();else draw();
   showInfo();save();
 }
@@ -895,6 +902,7 @@ $('tbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   else if(b.id==='bOsCfg')openOsnap();};
 
 function tap(x,y){
+  if(ptab==='dron'&&drTap(x,y))return;
   if(tool==='sel'){
     let best=null,bd=20;for(const p of vis()){const[sx,sy]=toS(p.E,p.N),d=Math.hypot(sx-x,sy-y);if(d<bd){bd=d;best=p}}
     const ei=hitEnt(x,y);
@@ -1102,7 +1110,7 @@ function openProps(){
   const e=ents[selEnt];
   if(!e){if(!selPt){closeSheet();return}
     const p=selPt,[la,lo]=utm2ll(p.E,p.N,+$('zone').value);$('shT').textContent=isClient()?`Detalles · punto ${p.name}`:`Punto ${p.name}`;
-    $('shB').innerHTML=`<dl style="margin-top:10px"><dt>Archivo</dt><dd>${esc(layers[p.li]?.name||'')}</dd><dt>Código</dt><dd>${esc(p.code||'—')}</dd><dt>Este</dt><dd>${f3(p.E)}</dd><dt>Norte</dt><dd>${f3(p.N)}</dd><dt>Cota</dt><dd>${isFinite(p.Z)?f3(p.Z):'—'}</dd><dt>Lat, Lon</dt><dd>${la.toFixed(7)}, ${lo.toFixed(7)}</dd>${p.isNew?'<dt>Estado</dt><dd class="newtag">Nuevo</dd>':''}${stakeRow(p)}</dl>
+    $('shB').innerHTML=`<dl style="margin-top:10px"><dt>Archivo</dt><dd>${esc(layers[p.li]?.name||'')}</dd><dt>Código</dt><dd>${esc(p.code||'—')}</dd><dt>Este</dt><dd>${f3(p.E)}</dd><dt>Norte</dt><dd>${f3(p.N)}</dd><dt>Cota</dt><dd>${isFinite(p.Z)?f3(p.Z):'—'}</dd><dt>Google Maps</dt><dd>${la.toFixed(7)}, ${lo.toFixed(7)}</dd>${p.isNew?'<dt>Estado</dt><dd class="newtag">Nuevo</dd>':''}${stakeRow(p)}</dl>
     <div class="row"><button data-a="ptnav" class="on">Navegar hasta aquí</button><button data-a="pt2rp">Crear replanteo aquí</button><button data-a="ptst">Usar como estación</button><button data-a="ptbs">Usar como vista atrás</button></div>
     <div class="row tech"><button data-a="ptedit">Editar punto</button><button data-a="ptdel" class="danger-o">Eliminar punto</button>${p.edited?'<button data-a="ptrestore">Restaurar original</button>':''}</div>${p.edited?`<p class="alert-txt" style="margin:8px 0 0;font-size:14px">Punto modificado a mano. Original: ${esc(p.orig.name)} · E ${f3(p.orig.E)} · N ${f3(p.orig.N)} · Z ${isFinite(p.orig.Z)?f3(p.orig.Z):'—'}</p>`:''}
     <p style="margin:10px 0 0"><a href="https://www.google.com/maps/search/?api=1&query=${la.toFixed(7)},${lo.toFixed(7)}" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">Ver en Google Maps</a> <small class="mut">(necesita internet)</small></p><span class="mut" id="eMsg"></span>`;
@@ -1130,7 +1138,7 @@ function openProps(){
   }else if(e.t==='rp'){
     const[la,lo]=utm2ll(e.E,e.N,+$('zone').value);
     h+=`<div class="fld"><label for="pf_name">Nombre</label><input id="pf_name" type="text" data-f="name" value="${esc(e.name)}"><label for="pf_code">Código</label><input id="pf_code" type="text" data-f="code" value="${esc(e.code||'')}">${num('E',f3(e.E),'Este')}${num('N',f3(e.N),'Norte')}${num('Z',okZ(e.Z)?f3(e.Z):'','Cota')}</div>`;
-    h+=`<dl style="margin-top:10px"><dt>Lat, Lon</dt><dd>${la.toFixed(7)}, ${lo.toFixed(7)}</dd>${stakeRow(e)}</dl>`;
+    h+=`<dl style="margin-top:10px"><dt>Google Maps</dt><dd>${la.toFixed(7)}, ${lo.toFixed(7)}</dd>${stakeRow(e)}</dl>`;
     h+=`<div class="row"><button data-a="nav" class="on">Navegar hasta aquí</button><button data-a="copyxy">Copiar coordenadas</button><button data-a="del">Borrar</button><span class="mut" id="eMsg"></span></div>`;
   }else{
     h+=`<div class="fld"><label for="pf_s">Texto</label><input id="pf_s" type="text" data-f="s" value="${esc(e.s)}">${num('h',e.h,'Altura (m)')}${num('E',f3(e.E),'Este')}${num('N',f3(e.N),'Norte')}${swatches(e)}</div><div class="row"><button data-a="del">Borrar</button></div>`;
@@ -1186,7 +1194,7 @@ function stCandidates(){
 function stPt(w){return stCandidates().find(c=>c.key===st[w])||null}
 function renderRp(){
   const R=rps(),C=stCandidates();
-  $('rpTable').innerHTML=R.length?R.map(r=>`<div class="li"><span class="dot"></span><div class="grow"><b class="rpname">${esc(r.name)}</b>${r.code?` <small class="mut">${esc(r.code)}</small>`:''}<small>E ${f3(r.E)}</small><small>N ${f3(r.N)}${okZ(r.Z)?' · Z '+f3(r.Z):''}</small></div><button class="mini go" data-nav="${r.id}" aria-label="Ir a ${esc(r.name)}"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2L19 21 12 17 5 21z"/></svg>Ir</button><button class="mini" data-id="${r.id}">Editar</button></div>`).join(''):'<p class="mut" style="margin:4px 0 8px">Aún no hay puntos de replanteo. Toca el mapa con la herramienta Replanteo o agrégalos aquí abajo.</p>';
+  $('rpTable').innerHTML=R.length?R.map(r=>`<div class="li"><span class="dot"></span><div class="grow"><b class="rpname">${esc(r.name)}</b>${r.code?` <small class="mut">${esc(r.code)}</small>`:''}<small>E ${f3(r.E)}</small><small>N ${f3(r.N)}${okZ(r.Z)?' · Z '+f3(r.Z):''}</small></div><button class="mini go" data-nav="${r.id}" aria-label="Ir a ${esc(r.name)}"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2L19 21 12 17 5 21z"/></svg>Ir</button><button class="mini" data-id="${r.id}">Editar</button></div>`).join(''):'<p class="mut" style="margin:4px 0 8px">Sin puntos de replanteo.</p>';
   const opt=(sel,ph)=>`<option value="">${ph}</option>`+C.map(c=>`<option value="${esc(c.key)}"${c.key===sel?' selected':''}>${esc(c.label)}</option>`).join('');
   $('stA').innerHTML=opt(st.a,'Elige la estación');$('stB').innerHTML=opt(st.b,'Elige la vista atrás');
   const pb=$('pBase').value;$('pBase').innerHTML=opt(pb,'Elige el punto base');
@@ -1217,7 +1225,7 @@ function showInfo(){fab()}
 function cadSum(){
   const n=t=>ents.filter(e=>e.t===t).length,P=ents.filter(isPath),L=P.reduce((s,e)=>s+plLen(e),0)+ents.filter(e=>e.t==='ar').reduce((s,e)=>s+arcLen(e),0),A=P.filter(isClosed).reduce((s,e)=>s+plArea(e),0);
   const parts=[['ln','línea(s)'],['pl','polilínea(s)'],['pg','polígono(s)'],['ci','círculo(s)'],['ar','arco(s)'],['tx','texto(s)'],['rp','punto(s) de replanteo']].filter(([t])=>n(t)).map(([t,w])=>`${n(t)} ${w}`);
-  $('cadSum').innerHTML=ents.length?`${parts.join(', ')}. Longitud total ${L.toFixed(2)} m${A?`, área cerrada ${fmtA(A)}`:''}.`:'Aún no hay dibujo. Usa la barra de abajo del mapa.';
+  $('cadSum').innerHTML=ents.length?`${parts.join(', ')}. Longitud total ${L.toFixed(2)} m${A?`, área cerrada ${fmtA(A)}`:''}.`:'Sin entidades dibujadas.';
 }
 
 // ---- analysis ----
@@ -1226,36 +1234,36 @@ function analyze(){
   const k=$('kpi'),c=$('checks'),V=vis(),ob=$('onboard');
   alerts=[];
   if(!layers.length){
-    ob.innerHTML=`<div class="onb"><b>Para empezar</b><ol><li>Toca <b>+</b> y abre los TXT de tu estación o GNSS (puedes elegir varios).</li><li>Aquí verás los avisos de la revisión; tócalos para ir al punto.</li><li>Usa <b>Dibujar</b>, <b>Replantear</b> o <b>3D</b> abajo, y <b>Compartir</b> arriba para enviar.</li></ol><div class="row" style="margin-top:0"><button class="on" id="bOnbOpen">Abrir TXT</button><button id="bOnbHelp">¿Qué hace cada botón?</button></div></div>`;
-    $('bOnbOpen').onclick=()=>$('fTxt').click();$('bOnbHelp').onclick=()=>gpsMsg('Mantén presionado cualquier botón 3 segundos y verás qué hace.');
+    ob.innerHTML=`<div class="onb"><b>Proyecto vacío</b><ol><li><b>Entrada:</b> TXT de estación total o GNSS (punto, este, norte, cota, código), uno o varios archivos; cada archivo es una capa.</li><li><b>Revisión automática:</b> registros duplicados, puntos a menos de 5 cm, coordenadas fuera de rango UTM y puntos alejados del conjunto.</li><li><b>Salidas:</b> TXT de replanteo, DXF con capas, KML para dron y tabla en coordenadas geográficas.</li></ol><div class="row" style="margin-top:0"><button class="on" id="bOnbOpen">Abrir TXT</button><button id="bOnbHelp">Ayuda de botones</button></div></div>`;
+    $('bOnbOpen').onclick=()=>$('fTxt').click();$('bOnbHelp').onclick=()=>gpsMsg('Mantén presionado un botón 3 segundos para ver su función.');
     k.innerHTML='';c.innerHTML='';return}
   ob.innerHTML='';
-  if(!V.length){k.innerHTML='';c.innerHTML='<div class="alert amber"><i></i><div><b>No se leyó ningún punto visible</b><small>Revisa las capas o el orden de columnas en Agregar → Cómo leer los TXT</small></div></div>';return}
+  if(!V.length){k.innerHTML='';c.innerHTML='<div class="alert amber"><i></i><div><b>No se leyó ningún punto visible</b><small>Revisa la visibilidad de las capas o el orden de columnas en Agregar → Formato de los TXT</small></div></div>';return}
   pts.forEach(p=>p.flag=false);
   layers.forEach((L,li)=>{
     const names={};V.filter(p=>p.li===li).forEach(p=>(names[p.name]=names[p.name]||[]).push(p));
-    Object.entries(names).filter(([,v])=>v.length>1).slice(0,6).forEach(([n,v])=>alerts.push({lvl:'amber',t:`Nombre repetido: ${n}`,s:`${v.length} puntos se llaman igual en ${L.name}`,p:v}));
+    Object.entries(names).filter(([,v])=>v.length>1).slice(0,6).forEach(([n,v])=>alerts.push({lvl:'amber',t:`Nombre repetido: ${n}`,s:`${v.length} registros con el mismo nombre en ${L.name}; el replanteo y el DXF los tratarán como puntos distintos`,p:v}));
   });
   const cross=[];
   for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){
     const a=V[i],b=V[j];if(Math.abs(a.E-b.E)>0.3)continue;const d=Math.hypot(a.E-b.E,a.N-b.N);
-    if(a.li===b.li&&d<0.05){a.flag=b.flag=true;alerts.push({lvl:'red',t:d<0.001?`${a.name} y ${b.name} son el mismo punto`:`${a.name} y ${b.name} están a ${(d*100).toFixed(1)} cm`,s:'¿Se guardó dos veces? Toca para ir',p:[a,b]})}
+    if(a.li===b.li&&d<0.05){a.flag=b.flag=true;alerts.push({lvl:'red',t:d<0.001?`${a.name} y ${b.name} son el mismo punto`:`${a.name} y ${b.name} están a ${(d*100).toFixed(1)} cm`,s:d<0.001?'Coordenadas idénticas: registro duplicado en la estación':'Separación menor a 5 cm: posible doble lectura del mismo punto',p:[a,b]})}
     else if(a.li!==b.li&&d<0.3){const dz=isFinite(a.Z)&&isFinite(b.Z)?(b.Z-a.Z)*100:NaN;cross.push({a,b,d,dz})}
   }
   const out=V.filter(p=>p.E<150000||p.E>850000||p.N<1450000||p.N>2000000);out.forEach(p=>p.flag=true);
-  if(out.length)alerts.push({lvl:'red',t:`${out.length} punto(s) fuera del rango UTM de Guatemala`,s:'Revisa el orden de columnas o la zona',p:out});
+  if(out.length)alerts.push({lvl:'red',t:`${out.length} punto(s) fuera del rango UTM de Guatemala`,s:'Este fuera de 150 000–850 000 o Norte fuera de 1 450 000–2 000 000: revisa el orden de columnas o la zona',p:out});
   const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
   const mE=med(V.map(p=>p.E)),mN=med(V.map(p=>p.N)),dd=V.map(p=>Math.hypot(p.E-mE,p.N-mN)),md=med(dd)||1;
   const far=V.filter((p,i)=>dd[i]>Math.max(10*md,200));far.forEach(p=>p.flag=true);
-  if(far.length)alerts.push({lvl:'red',t:`${far.length} punto(s) muy alejados del resto`,s:'Altura de prisma, orientación o un punto mal visado',p:far});
-  {const ed=pts.filter(p=>p.edited),nd=layers.reduce((s,L)=>s+Object.values(L.edits||{}).filter(v=>v==='del').length,0);if(ed.length||nd)alerts.push({lvl:'blue',t:`${ed.length?ed.length+' punto(s) modificados':''}${ed.length&&nd?' y ':''}${nd?nd+' eliminado(s)':''} a mano`,s:'Quedan registrados; puedes restaurarlos en Capas',p:ed.length?ed:V.slice(0,1)})}
+  if(far.length)alerts.push({lvl:'red',t:`${far.length} punto(s) alejados del conjunto`,s:'Más de 10 veces la distancia mediana al centro: posible error de orientación, de prisma o de visado',p:far});
+  {const ed=pts.filter(p=>p.edited),nd=layers.reduce((s,L)=>s+Object.values(L.edits||{}).filter(v=>v==='del').length,0);if(ed.length||nd)alerts.push({lvl:'blue',t:`${ed.length?ed.length+' punto(s) modificados':''}${ed.length&&nd?' y ':''}${nd?nd+' eliminado(s)':''} a mano`,s:'Cambios sobre el TXT original, reversibles desde Capas',p:ed.length?ed:V.slice(0,1)})}
   cross.slice(0,8).forEach(x=>alerts.push({lvl:x.d>=0.005?'amber':'blue',t:`${x.a.name} y ${x.b.name} coinciden entre archivos`,s:`Diferencia ${(x.d*100).toFixed(1)} cm${isFinite(x.dz)?` · ΔZ ${x.dz.toFixed(1)} cm`:''} · ${layers[x.a.li].name} ↔ ${layers[x.b.li].name}`,p:[x.a,x.b]}));
   const zs=V.map(p=>p.Z).filter(isFinite),zr=zs.length?`${Math.min(...zs).toFixed(1)}–${Math.max(...zs).toFixed(1)}`:'—';
   const eR=Math.max(...V.map(p=>p.E))-Math.min(...V.map(p=>p.E)),nR=Math.max(...V.map(p=>p.N))-Math.min(...V.map(p=>p.N));
   const nNew=V.filter(p=>p.isNew).length,nw=alerts.filter(a=>a.lvl!=='blue').length;
   k.innerHTML=`<span class="kline"><b>${V.length}</b> puntos${nNew?` · <b class="newtag">${nNew} nuevos</b>`:''} · ${eR.toFixed(0)} × ${nR.toFixed(0)} m · Z ${zr} m</span>`;
   if(document.body.classList.contains('client')){c.innerHTML='';clientSummary();$('ttlInfo').textContent=`${V.length} puntos · versión aprobada`;return}
-  c.innerHTML=(alerts.length?alerts.map((a,i)=>`<button class="alert ${a.lvl}" data-al="${i}"><i></i><div><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join(''):'')+(nw?'':'<div class="alert ok"><i></i><div><b>Sin problemas evidentes</b><small>Compara la forma con lo que ves en campo</small></div></div>');
+  c.innerHTML=(alerts.length?alerts.map((a,i)=>`<button class="alert ${a.lvl}" data-al="${i}"><i></i><div><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join(''):'')+(nw?'':'<div class="alert ok"><i></i><div><b>Sin inconsistencias detectadas</b><small>Sin duplicados, puntos fuera de rango ni puntos aislados</small></div></div>');
   $('ttlInfo').textContent=`${V.length} puntos · ${layers.length} capa${layers.length===1?'':'s'}${nw?` · ${nw} aviso${nw===1?'':'s'}`:''}`;
 }
 $('checks').onclick=e=>{const b=e.target.closest('[data-al]');if(!b)return;const a=alerts[+b.dataset.al];if(!a)return;
@@ -1274,7 +1282,7 @@ function setTab(t){
   document.querySelectorAll('[data-tabs]').forEach(b=>b.hidden=!b.dataset.tabs.split(' ').includes(mode));
   const cur=document.querySelector(`#tbar [data-t="${tool}"]`);if(cur&&cur.hidden)setTool('sel');
   $('box').classList.toggle('m3d',mode==='3d');if(typeof osmStatus==='function')osmStatus();
-  if(t==='geo')renderGeo();if(t==='datos'&&typeof osmAreaInfo==='function')osmAreaInfo();if(typeof navUpdate==='function')navUpdate();
+  if(t==='geo')renderGeo();if(t==='dron'){dr.step=0;dr.sel=-1;drRender()}if(t==='datos'&&typeof osmAreaInfo==='function')osmAreaInfo();if(typeof navUpdate==='function')navUpdate();
   $('bsClose').hidden=MODES.includes(t);$('bsBody').scrollTop=0;
   if(mode==='3d'){v3sel=null;render3d()}else draw();saveView();
 }
@@ -1359,10 +1367,11 @@ function render3d(){
     const tris=[];for(const t of tinCache.tri){const[a,b,c]=t.map(i=>D.P[i]);if(Math.max(dist(a,b),dist(b,c),dist(c,a))>mxE)continue;
       const A=W3(a),B=W3(b),Cc=W3(c),ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=Cc[0]-A[0],vy=Cc[1]-A[1],vz=Cc[2]-A[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const nl=Math.hypot(nx,ny,nz)||1;if(nz<0){nx=-nx;ny=-ny;nz=-nz}
       const sh=0.55+0.45*Math.max(0,(nx*L[0]+ny*L[1]+nz*L[2])/(nl*ln)),zt=((a.Z+b.Z+c.Z)/3-D.z0)/Math.max(D.z1-D.z0,1e-6),pa=pr(A),pb=pr(B),pc=pr(Cc);
-      tris.push({p:[pa,pb,pc],dep:(pa[2]+pb[2]+pc[2])/3,col:zramp(zt).map(v=>Math.round(v*sh))})}
-    tris.sort((a,b)=>a.dep-b.dep);
+      tris.push({p:[pa,pb,pc],w:[a,b,c],dep:(pa[2]+pb[2]+pc[2])/3,col:zramp(zt).map(v=>Math.round(v*sh))})}
+    tris.sort((a,b)=>a.dep-b.dep);v3.tris=tris;
     for(const t of tris){g3.beginPath();g3.moveTo(t.p[0][0],t.p[0][1]);g3.lineTo(t.p[1][0],t.p[1][1]);g3.lineTo(t.p[2][0],t.p[2][1]);g3.closePath();g3.fillStyle=`rgba(${t.col.join(',')},.82)`;g3.fill();g3.strokeStyle='rgba(255,255,255,.35)';g3.lineWidth=.6;g3.stroke()}
   }
+  if(!$('v3tin').classList.contains('on'))v3.tris=null;
   // code lines + CAD paths
   g3.lineWidth=1.8;
   const V=vis();for(let i=1;i<V.length;i++){const a=V[i-1],b=V[i];if(a.li===b.li&&a.code===b.code&&joined.has(a.code)&&isFinite(a.Z)&&isFinite(b.Z)){const p=pr(W3(a)),q=pr(W3(b));g3.strokeStyle=col(a.code);g3.beginPath();g3.moveTo(p[0],p[1]);g3.lineTo(q[0],q[1]);g3.stroke()}}
@@ -1375,6 +1384,7 @@ function render3d(){
     if(stems){g3.strokeStyle=c;g3.globalAlpha=.45;g3.lineWidth=1;g3.beginPath();g3.moveTo(b[0],b[1]);g3.lineTo(s[0],s[1]);g3.stroke();g3.globalAlpha=1;g3.fillStyle=c;g3.fillRect(b[0]-1.5,b[1]-1.5,3,3)}
     g3.fillStyle=c;g3.beginPath();g3.arc(s[0],s[1],on?6.5:4.2,0,7);g3.fill();g3.strokeStyle=dk?'#07130d':'#fff';g3.lineWidth=1;g3.stroke();
     if(names){const k=Math.round(s[0]/34)+'_'+Math.round(s[1]/14);if(on||!used.has(k)){used.add(k);g3.fillStyle=on?acc3:ink;g3.font=on?'600 12px "Google Sans Flex",Inter,sans-serif':'11px "Google Sans Flex",Inter,sans-serif';g3.fillText(p.name,s[0]+6,s[1]-6)}}}
+  v3.pr=pr;v3.W3=W3;v3drawTools(g3,pr,W3,acc3,ink,dk);
   // axis triad
   const ox=40,oy=Math.min(220,Hc-60),ax=[[1,0,0,'E','#dc2626'],[0,1,0,'N','#16a34a'],[0,0,1,'Z','#2563eb']];
   ax.forEach(([x,y,z,l,cc])=>{const dx=x*C.r[0]+y*C.r[1]+z*C.r[2],dy=-(x*C.u[0]+y*C.u[1]+z*C.u[2]);g3.strokeStyle=cc;g3.lineWidth=2.5;g3.beginPath();g3.moveTo(ox,oy);g3.lineTo(ox+dx*26,oy+dy*26);g3.stroke();g3.fillStyle=cc;g3.font='600 12px "Google Sans Flex",Inter,sans-serif';g3.fillText(l,ox+dx*32-4,oy+dy*32+4)});
@@ -1400,6 +1410,7 @@ c3.addEventListener('pointerup',e=>{if(P.size===1&&!mv){const x=e.offsetX,y=e.of
     const hit=(v3.comp||[]).find(c=>Math.hypot(c.x-x,c.y-y)<16);
     if(hit){v3.az=hit.a;if(v3.el>80)v3.el=35.264;render3d();save()}
     else if(v3.top&&Math.hypot(v3.top.x-x,v3.top.y-y)<15){v3.el=90;v3.az=180;render3d();save()}
+    else if(v3.tool!=='view')v3pick(x,y);
     else{let best=null,bd=22;(v3.proj||[]).forEach(q=>{const d=Math.hypot(q.s[0]-x,q.s[1]-y);if(d<bd){bd=d;best=q.p}});v3sel=best;if(best&&best.src){selPt=best.src;selEnt=-1}render3d()}}
   else if(mv)save();P.delete(e.pointerId);if(P.size<2)pin=null});
 c3.addEventListener('pointercancel',e=>{P.delete(e.pointerId);pin=null});
@@ -1416,6 +1427,67 @@ new ResizeObserver(()=>{if(ptab==='3d')render3d()}).observe($('box'));
 const v3cfg=()=>({az:v3.az,el:v3.el,ex:$('v3ex').value,col:$('v3col').value,edge:$('v3edge').value,tin:$('v3tin').classList.contains('on'),stem:$('v3stem').classList.contains('on'),nm:$('v3nm').classList.contains('on'),cad:$('v3cad').classList.contains('on')});
 function applyV3(c){if(!c)return;if('az'in c)v3.az=+c.az;if('el'in c)v3.el=+c.el;if(c.ex)$('v3ex').value=c.ex;if(c.col)$('v3col').value=c.col;if(c.edge)$('v3edge').value=c.edge;
   [['tin','v3tin'],['stem','v3stem'],['nm','v3nm'],['cad','v3cad']].forEach(([k,id])=>{if(k in c)$(id).classList.toggle('on',!!c[k])})}
+
+
+// ---- 3D measure & draw: pick survey points, drawn 3D vertices or any spot on the TIN surface ----
+v3.tool='view';v3.mp=[];v3.dp=[];
+function v3hit(x,y){
+  let best=null,bd=22;(v3.proj||[]).forEach(q=>{const d=Math.hypot(q.s[0]-x,q.s[1]-y);if(d<bd){bd=d;best={E:q.p.E,N:q.p.N,Z:q.p.Z,name:q.p.name}}});
+  if(v3.pr)ents.forEach(e=>{if(isPath(e))e.v.forEach(v=>{if(!okZ(v.Z))return;const s=v3.pr(v3.W3({E:v.E,N:v.N,Z:+v.Z})),d=Math.hypot(s[0]-x,s[1]-y);if(d<bd){bd=d;best={E:v.E,N:v.N,Z:+v.Z,name:v.name||'vértice'}}})});
+  if(best)return best;
+  const T=v3.tris;if(!T)return null;
+  for(let i=T.length-1;i>=0;i--){const[a,b,c]=T[i].p,den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(den)<1e-9)continue;
+    const l1=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/den,l2=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/den,l3=1-l1-l2;
+    if(l1>=0&&l2>=0&&l3>=0){const[A,B,C]=T[i].w;return{E:l1*A.E+l2*B.E+l3*C.E,N:l1*A.N+l2*B.N+l3*C.N,Z:l1*A.Z+l2*B.Z+l3*C.Z,name:'Superficie'}}}
+  return null;
+}
+function v3pick(x,y){const q=v3hit(x,y);
+  if(!q){v3msg(v3.tool==='meas'?'Toca un punto o, con la Superficie (TIN) encendida, cualquier lugar del terreno.':'Toca un punto o la superficie para agregar un vértice.');return}
+  if(v3.tool==='meas'){if(v3.mp.length>=2)v3.mp=[];v3.mp.push(q)}else v3.dp.push(q);render3d();v3card()}
+let v3note='';function v3msg(t){v3note=t;v3card()}
+const pct=(dz,dh)=>dh>1e-9?dz/dh*100:Infinity;
+function segInfo(a,b){const dh=dist(a,b),dz=b.Z-a.Z,d3=Math.hypot(dh,dz),p=pct(dz,dh);return{dh,dz,d3,p,deg:Math.atan2(dz,dh)*180/Math.PI,az:dh>1e-9?azim(a,b):null}}
+function v3card(){
+  const el=$('v3m');if(v3.tool==='view'){el.hidden=true;return}el.hidden=false;$('v3card').hidden=true;
+  const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3),sg1=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d),Pn=q=>`<b>${esc(q.name)}</b> · Z ${q.Z.toFixed(3)}`;let h='';
+  if(v3.tool==='meas'){const[a,b]=v3.mp;
+    if(!a)h='<b>Medir en 3D</b><small>Toca el primer punto. Con la Superficie (TIN) encendida puedes tocar cualquier lugar del terreno y ver su cota.</small>';
+    else if(!b)h=`<b>A</b> ${Pn(a)}<small>E ${f3(a.E)} · N ${f3(a.N)}</small><small>Toca el segundo punto.</small>`;
+    else{const s=segInfo(a,b),pc=isFinite(s.p)?`${sg1(s.p)} %`:'vertical';
+      h=`<div class="v3mh"><b>A</b> ${esc(a.name)} <small style="display:inline">Z ${a.Z.toFixed(3)}</small> → <b>B</b> ${esc(b.name)} <small style="display:inline">Z ${b.Z.toFixed(3)}</small></div>
+        <div class="kv"><div><span>Dist. 3D</span><b>${s.d3.toFixed(3)}</b></div><div><span>Horizontal</span><b>${s.dh.toFixed(3)}</b></div><div><span>Desnivel</span><b>${sg(s.dz)}</b></div><div><span>Pendiente</span><b>${pc}</b></div></div>
+        <small>${isFinite(s.p)?`Ángulo ${sg1(s.deg,2)}°`:''}${s.az!=null?` · Azimut ${dms(s.az)}`:''} · metros</small>
+        <div class="row"><button data-v3a="mnew">Nueva medición</button><button data-v3a="msave" class="on">Guardar como línea</button></div>`}}
+  else{const P=v3.dp,n=P.length;let d3=0,dh=0;for(let i=1;i<n;i++){const s=segInfo(P[i-1],P[i]);d3+=s.d3;dh+=s.dh}
+    const last=n>1?segInfo(P[n-2],P[n-1]):null;
+    h=n?`<b>Dibujo 3D · ${plural(n,'vértice','vértices')}</b><div class="kv"><div><span>Long. 3D</span><b>${d3.toFixed(2)}</b></div><div><span>Horizontal</span><b>${dh.toFixed(2)}</b></div><div><span>Desnivel</span><b>${n>1?sg(P[n-1].Z-P[0].Z):'—'}</b></div><div><span>Pend. media</span><b>${n>1&&dh>1e-9?sg1((P[n-1].Z-P[0].Z)/dh*100)+' %':'—'}</b></div></div>
+        ${last?`<small>Último tramo: ${last.dh.toFixed(2)} m · ${isFinite(last.p)?sg1(last.p)+' %':'vertical'}</small>`:''}
+        <div class="row"><button data-v3a="dundo">Deshacer</button>${n>=3?'<button data-v3a="dclose">Cerrar</button>':''}<button data-v3a="dend" class="on" ${n<2?'disabled':''}>Terminar</button><button data-v3a="dcancel">Cancelar</button></div>`
+      :'<b>Dibujar en 3D</b><small>Toca puntos o la superficie: cada vértice guarda su cota. Lo que dibujes aparece también en el plano y en el DXF con alturas.</small>'}
+  if(v3note){h+=`<small class="v3note">${esc(v3note)}</small>`;v3note=''}
+  el.innerHTML=h;
+}
+function v3drawTools(g,pr,W3,acc,ink,dk){
+  const P=v3.tool==='meas'?v3.mp:v3.tool==='draw'?v3.dp:[];if(!P.length)return;
+  const S=P.map(q=>pr(W3(q)));g.save();
+  if(v3.tool==='meas'&&P.length===2){const[a,b]=P,c=pr(W3({E:b.E,N:b.N,Z:a.Z}));
+    g.setLineDash([5,4]);g.lineWidth=1.6;g.strokeStyle=dk?'#9aa0a6':'#5f6368';g.beginPath();g.moveTo(S[0][0],S[0][1]);g.lineTo(c[0],c[1]);g.lineTo(S[1][0],S[1][1]);g.stroke();g.setLineDash([])}
+  g.strokeStyle=acc;g.lineWidth=3.2;g.lineJoin='round';g.beginPath();S.forEach((s,i)=>i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]));g.stroke();
+  S.forEach((s,i)=>{g.beginPath();g.arc(s[0],s[1],7,0,TAU);g.fillStyle=dk?'#2c2d31':'#fff';g.fill();g.lineWidth=2.5;g.strokeStyle=acc;g.stroke();
+    g.fillStyle=acc;g.font='700 11px "Google Sans Flex",Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(v3.tool==='meas'?'AB'[i]:String(i+1),s[0],s[1]+.5)});
+  g.restore();
+}
+$('v3tb').onclick=e=>{const b=e.target.closest('[data-v3t]');if(!b)return;v3.tool=b.dataset.v3t;v3.mp=[];v3.dp=[];v3sel=null;
+  $('v3tb').querySelectorAll('[data-v3t]').forEach(x=>x.classList.toggle('on',x===b));if(v3.tool!=='view'&&!wide()){setSheet('mini');v3.s=0;v3.px=0;v3.py=-40}render3d();v3card()};
+$('v3m').addEventListener('click',e=>{const b=e.target.closest('[data-v3a]');if(!b||b.disabled)return;const a=b.dataset.v3a;
+  const mk=(pts,closed)=>{addEnt({t:closed?'pg':(pts.length===2?'ln':'pl'),v:pts.map(q=>({E:q.E,N:q.N,Z:+q.Z.toFixed(3),name:q.name==='Superficie'?'':q.name})),...(closed?{}:{closed:false})});cadSum()};
+  if(a==='mnew')v3.mp=[];
+  else if(a==='msave'&&v3.mp.length===2){mk(v3.mp,false);v3.mp=[];v3note='Línea guardada con sus cotas.'}
+  else if(a==='dundo')v3.dp.pop();
+  else if(a==='dcancel')v3.dp=[];
+  else if(a==='dend'&&v3.dp.length>1){mk(v3.dp,false);v3.dp=[];v3note='Polilínea 3D guardada.'}
+  else if(a==='dclose'&&v3.dp.length>2){mk(v3.dp,true);v3.dp=[];v3note='Polígono 3D guardado.'}
+  render3d();v3card()});
 
 // ---- geographic tab ----
 function ll2utm(lat,lon,zone){
@@ -1441,51 +1513,188 @@ function geoList(k){
   if(e.t==='ci'){const n=36;return Array.from({length:n},(_,i)=>{const a=i/n*2*Math.PI;return{name:`C${i+1}`,E:e.E+e.r*Math.sin(a),N:e.N+e.r*Math.cos(a),Z:NaN,code:''}})}
   return e.v.map((v,i)=>({name:vLabel(v,i),E:v.E,N:v.N,Z:okZ(v.Z)?+v.Z:NaN,code:''}));
 }
+const gmaps=(la,lo)=>`${la.toFixed(7)}, ${lo.toFixed(7)}`;   // what Google Maps shows and accepts in its search box
 function renderGeo(){
-  const fill=(id,list,keep)=>{const cur=$(id).value;$(id).innerHTML=list.map(o=>`<option value="${esc(o.k)}">${esc(o.t)}</option>`).join('');if(list.some(o=>o.k===cur))$(id).value=cur};
-  const src=geoSources();fill('gSrc',src);
-  fill('kEl',src.filter(o=>o.k!=='vis'||true));
-  const z=ZN(),L=geoList($('gSrc').value),fmt=$('gFmt').value;
-  $('gTable').innerHTML=L.length?`<thead><tr><th>Punto</th><th>Latitud</th><th>Longitud</th><th>Cota</th></tr></thead><tbody>${L.slice(0,400).map(p=>{const[la,lo]=utm2ll(p.E,p.N,z);return`<tr><td>${esc(p.name)}</td><td>${fmt==='dms'?gms(la,'N','S'):la.toFixed(8)}</td><td>${fmt==='dms'?gms(lo,'E','O'):lo.toFixed(8)}</td><td>${isFinite(p.Z)?p.Z.toFixed(3):'—'}</td></tr>`}).join('')}</tbody>`:'<tbody><tr><td class="mut">No hay puntos en esta fuente.</td></tr></tbody>';
-  kmlCheck();draw();
-}
-function kmlCheck(){
-  const k=$('kEl').value,L=geoList(k),typ=$('kTyp').value;let msg='',warn=false;
-  if(!L.length)msg='Elige un elemento con puntos.';
-  else if(typ==='pg'){if(L.length<3){msg='Un polígono necesita al menos 3 vértices.';warn=true}else{msg=`Polígono de ${L.length} vértices.`;if(L.length>50){msg+=' Autel Explorer suele aceptar hasta unos 50 vértices en misión poligonal; simplifica el polígono.';warn=true}}}
-  else if(typ==='wp'){msg=`Ruta de ${L.length} waypoints.`;if(L.length>99){msg+=' Autel Explorer suele aceptar hasta unos 99 waypoints.';warn=true}}
-  else msg=`${L.length} puntos sueltos (para revisar en Google Earth; el dron usa polígono o ruta).`;
-  $('kMsg').textContent=msg;$('kMsg').className=warn?'alert':'mut';
-}
-function kmlFor(k,typ,name){
-  const z=ZN(),L=geoList(k),c=p=>{const[la,lo]=utm2ll(p.E,p.N,z);return`${lo.toFixed(8)},${la.toFixed(8)},0`},nm=esc(name);
-  const head=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n<name>${nm}</name>\n`;
-  if(typ==='pg'){let pts=L.map(c);if(pts[0]!==pts[pts.length-1])pts.push(pts[0]);
-    return head+`<Placemark>\n<name>${nm}</name>\n<Polygon>\n<outerBoundaryIs>\n<LinearRing>\n<coordinates>\n${pts.join('\n')}\n</coordinates>\n</LinearRing>\n</outerBoundaryIs>\n</Polygon>\n</Placemark>\n</Document>\n</kml>\n`}
-  if(typ==='wp')return head+`<Placemark>\n<name>${nm}</name>\n<LineString>\n<tessellate>1</tessellate>\n<coordinates>\n${L.map(c).join('\n')}\n</coordinates>\n</LineString>\n</Placemark>\n</Document>\n</kml>\n`;
-  return head+L.map(p=>`<Placemark><name>${esc(p.name)}</name><Point><coordinates>${c(p)}</coordinates></Point></Placemark>`).join('\n')+'\n</Document>\n</kml>\n';
+  const cur=$('gSrc').value,src=geoSources();$('gSrc').innerHTML=src.map(o=>`<option value="${esc(o.k)}">${esc(o.t)}</option>`).join('');if(src.some(o=>o.k===cur))$('gSrc').value=cur;
+  const z=ZN(),L=geoList($('gSrc').value),fmt=$('gFmt').value,Zc=p=>isFinite(p.Z)?f3(p.Z):'';
+  const rows=L.slice(0,400).map(p=>{const[la,lo]=utm2ll(p.E,p.N,z);
+    if(fmt==='gm')return`<tr><td>${esc(p.name)}</td><td class="gm">${gmaps(la,lo)}</td><td>${Zc(p)}</td><td><a href="https://www.google.com/maps/search/?api=1&query=${la.toFixed(7)},${lo.toFixed(7)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(p.name)} en Google Maps">Abrir</a></td></tr>`;
+    return`<tr><td>${esc(p.name)}</td><td>${fmt==='dms'?gms(la,'N','S'):la.toFixed(8)}</td><td>${fmt==='dms'?gms(lo,'E','O'):lo.toFixed(8)}</td><td>${Zc(p)}</td></tr>`}).join('');
+  $('gTable').innerHTML=L.length?`<thead><tr><th>Punto</th>${fmt==='gm'?'<th>Google Maps (lat, lon)</th><th>Cota</th><th></th>':'<th>Latitud</th><th>Longitud</th><th>Cota</th>'}</tr></thead><tbody>${rows}</tbody>${L.length>400?`<tfoot><tr><td colspan="4" class="mut">Se muestran 400 de ${L.length}; el CSV y la copia llevan todos.</td></tr></tfoot>`:''}`:'<tbody><tr><td class="mut">No hay puntos.</td></tr></tbody>';
+  draw();
 }
 $('gSrc').onchange=renderGeo;$('gFmt').onchange=renderGeo;
-$('kEl').onchange=()=>{const k=$('kEl').value,e=ents.find(x=>'e'+x.id===k);if(e)$('kTyp').value=(e.t==='pg'||e.t==='ci'||(e.t==='pl'&&e.closed))?'pg':'wp';else $('kTyp').value=k==='rp'?'wp':'pt';kmlCheck();draw()};
-$('kTyp').onchange=kmlCheck;
-$('bKmlDrone').onclick=()=>{const k=$('kEl').value,L=geoList(k);if(!L.length)return;const typ=$('kTyp').value;if(typ==='pg'&&L.length<3)return;
-  const base=($('kName').value.trim()||'mision').replace(/[^\w\- ]+/g,'').trim()||'mision';saveFile(base+'.kml',kmlFor(k,typ,base),'application/vnd.google-earth.kml+xml',$('kMsg'))};
-$('bGeoCsv').onclick=()=>{const L=geoList($('gSrc').value),z=ZN();if(!L.length)return;
-  const t='Punto,Latitud,Longitud,Cota,Codigo\r\n'+L.map(p=>{const[la,lo]=utm2ll(p.E,p.N,z);return`${p.name},${la.toFixed(8)},${lo.toFixed(8)},${isFinite(p.Z)?p.Z.toFixed(3):''},${p.code||''}`}).join('\r\n')+'\r\n';
+$('bGeoCsv').onclick=()=>{const L=geoList($('gSrc').value),z=ZN(),fmt=$('gFmt').value;if(!L.length)return;
+  const q=v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v,Zc=p=>isFinite(p.Z)?p.Z.toFixed(3):'';
+  const head=fmt==='gm'?'Punto,Google Maps,Latitud,Longitud,Cota,Codigo':'Punto,Latitud,Longitud,Cota,Codigo';
+  const t=head+'\r\n'+L.map(p=>{const[la,lo]=utm2ll(p.E,p.N,z);const LA=fmt==='dms'?gms(la,'N','S'):la.toFixed(fmt==='gm'?7:8),LO=fmt==='dms'?gms(lo,'E','O'):lo.toFixed(fmt==='gm'?7:8);
+    return[q(p.name),...(fmt==='gm'?[q(gmaps(la,lo))]:[]),q(LA),q(LO),Zc(p),q(p.code||'')].join(',')}).join('\r\n')+'\r\n';
   saveFile('puntos_geograficas.csv',t,'text/csv',$('gMsg'))};
-$('bGeoCopy').onclick=async()=>{const L=geoList($('gSrc').value),z=ZN(),dms=$('gFmt').value==='dms';
-  const t='PUNTO\tLATITUD\tLONGITUD\tCOTA\n'+L.map(p=>{const[la,lo]=utm2ll(p.E,p.N,z);return`${p.name}\t${dms?gms(la,'N','S'):la.toFixed(8)}\t${dms?gms(lo,'E','O'):lo.toFixed(8)}\t${isFinite(p.Z)?p.Z.toFixed(3):''}`}).join('\n');
-  try{await navigator.clipboard.writeText(t);$('gMsg').textContent='Copiada; pégala en Excel.'}catch(e){$('gMsg').textContent='No se pudo copiar.'}};
+$('bGeoCopy').onclick=async()=>{const L=geoList($('gSrc').value),z=ZN(),fmt=$('gFmt').value;
+  const t=(fmt==='gm'?'PUNTO\tGOOGLE MAPS\tCOTA\n':'PUNTO\tLATITUD\tLONGITUD\tCOTA\n')+L.map(p=>{const[la,lo]=utm2ll(p.E,p.N,z),Zc=isFinite(p.Z)?p.Z.toFixed(3):'';
+    return fmt==='gm'?`${p.name}\t${gmaps(la,lo)}\t${Zc}`:`${p.name}\t${fmt==='dms'?gms(la,'N','S'):la.toFixed(8)}\t${fmt==='dms'?gms(lo,'E','O'):lo.toFixed(8)}\t${Zc}`}).join('\n');
+  try{await navigator.clipboard.writeText(t);$('gMsg').textContent='Tabla copiada.'}catch(e){$('gMsg').textContent='No se pudo copiar.'}};
 $('bCv1').onclick=()=>{const E=+$('cvE').value,N=+$('cvN').value;if(!$('cvE').value||!$('cvN').value){$('cvOut').textContent='Escribe Este y Norte.';return}
-  const[la,lo]=utm2ll(E,N,ZN());$('cvOut').innerHTML=`<dl><dt>Latitud</dt><dd>${la.toFixed(8)}° · ${gms(la,'N','S')}</dd><dt>Longitud</dt><dd>${lo.toFixed(8)}° · ${gms(lo,'E','O')}</dd></dl>`};
+  const[la,lo]=utm2ll(E,N,ZN());$('cvOut').innerHTML=`<dl><dt>Google Maps</dt><dd><b>${gmaps(la,lo)}</b> <button class="mini" id="bCvCopy">Copiar</button></dd><dt>Latitud</dt><dd>${la.toFixed(8)}° · ${gms(la,'N','S')}</dd><dt>Longitud</dt><dd>${lo.toFixed(8)}° · ${gms(lo,'E','O')}</dd></dl>`;
+  $('bCvCopy').onclick=async()=>{try{await navigator.clipboard.writeText(gmaps(la,lo));$('bCvCopy').textContent='Copiado'}catch(e){}}};
 $('bCv2').onclick=()=>{let la=+$('cvLa').value,lo=+$('cvLo').value;if(!$('cvLa').value||!$('cvLo').value){$('cvOut').textContent='Escribe latitud y longitud en grados decimales (oeste negativo).';return}
   if(lo>0&&$('cvW').checked)lo=-lo;const zn=Math.floor((lo+180)/6)+1,[E,N]=ll2utm(la,lo,zn);
   $('cvOut').innerHTML=`<dl><dt>Zona</dt><dd>${zn}N${zn!==ZN()?` <span class="alert">(distinta a la zona elegida, ${ZN()}N)</span>`:''}</dd><dt>Este</dt><dd>${E.toFixed(3)}</dd><dt>Norte</dt><dd>${N.toFixed(3)}</dd></dl><div class="row"><button id="bCvRp">Crear punto de replanteo</button></div>`;
   $('bCvRp').onclick=()=>{const[E2,N2]=ll2utm(la,lo,ZN());addEnt({t:'rp',name:nextRpName(),E:E2,N:N2,Z:null,code:'GEO'});$('cvOut').insertAdjacentHTML('beforeend','<small class="ok">Agregado a Replanteo.</small>')}};
-function drawGeoSel(){
-  if(ptab!=='geo')return;const L=geoList($('kEl').value);if(!L.length)return;const typ=$('kTyp').value;
-  ctx.save();ctx.strokeStyle='#2563eb';ctx.lineWidth=3;ctx.setLineDash([8,5]);ctx.beginPath();L.forEach((p,i)=>{const[x,y]=toS(p.E,p.N);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});if(typ==='pg')ctx.closePath();if(typ!=='pt')ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='#2563eb';L.forEach((p,i)=>{const[x,y]=toS(p.E,p.N);ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();if(typ==='wp'){ctx.font='600 11px "Google Sans Flex",Inter,sans-serif';ctx.fillText(String(i+1),x+6,y+14)}});ctx.restore();
+function drawGeoSel(){if(typeof drawDron==='function')drawDron()}
+
+
+// ===== Drone flight plan (any app that imports KML): pick an area or route, edit vertices, offset with a safety margin, export KML in WGS84 =====
+const DR_LIM={pg:+(localStorage.getItem('drLimPg')||50),wp:+(localStorage.getItem('drLimWp')||99)};
+let dr={mode:'pg',src:null,code:'',verts:[],hist:[],sel:-1,step:0,off:{d:0,dir:'out',corner:'sharp',tol:0.5},name:'mision'};
+const drClosed=()=>dr.mode==='pg';
+function hull(P){const p=[...P].sort((a,b)=>a.E-b.E||a.N-b.N);if(p.length<3)return p;const cr=(o,a,b)=>(a.E-o.E)*(b.N-o.N)-(a.N-o.N)*(b.E-o.E);
+  const lo=[],up=[];for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+  for(const q of p.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+const polyArea=v=>Math.abs(v.reduce((s,a,i)=>{const b=v[(i+1)%v.length];return s+a.E*b.N-b.E*a.N},0))/2;
+const polyLen=(v,cl)=>v.reduce((s,a,i)=>i<v.length-1||cl?s+dist(a,v[(i+1)%v.length]):s,0);
+function drSources(){
+  const L=[],codesL=[...new Set(vis().map(p=>p.code).filter(Boolean))].sort();
+  if(dr.mode==='pg'){
+    ents.forEach((e,i)=>{if((isPath(e)&&isClosed(e))||e.t==='ci'){const v=e.t==='ci'?Array.from({length:24},(_,k)=>{const a=k/24*TAU;return{E:e.E+e.r*Math.cos(a),N:e.N+e.r*Math.sin(a)}}):e.v;
+      L.push({k:'e'+e.id,t:e.nm||`${TYPE[e.t]} ${i+1}`,d:`${v.length} vértices · ${fmtA(polyArea(v)).split(' (')[0]}`,v})}});
+    const V=vis();if(V.length>2){const h=hull(V);L.push({k:'hull',t:'Contorno de todos los puntos',d:`Envolvente convexa · ${h.length} vértices · ${fmtA(polyArea(h)).split(' (')[0]}`,v:h})}
+  }else{
+    ents.forEach((e,i)=>{if(isPath(e))L.push({k:'e'+e.id,t:e.nm||`${TYPE[e.t]} ${i+1}`,d:`${e.v.length} waypoints en el orden de los vértices`,v:e.v})});
+    const R=rps();if(R.length)L.push({k:'rp',t:'Puntos de replanteo',d:`${R.length} waypoints en el orden de la lista`,v:R});
+  }
+  if(codesL.length){const c=dr.code&&codesL.includes(dr.code)?dr.code:codesL[0];const v=vis().filter(p=>p.code===c);
+    L.push({k:'code',t:'Puntos con código',d:`${plural(v.length,dr.mode==='pg'?'vértice':'waypoint',dr.mode==='pg'?'vértices':'waypoints')} en el orden en que se midieron`,v,codes:codesL,code:c})}
+  return L;
+}
+function drThumb(v,cl){if(!v||v.length<2)return'';let e0=Infinity,e1=-Infinity,n0=Infinity,n1=-Infinity;v.forEach(p=>{e0=Math.min(e0,p.E);e1=Math.max(e1,p.E);n0=Math.min(n0,p.N);n1=Math.max(n1,p.N)});
+  const s=44/Math.max(e1-e0,n1-n0,1e-6),pts=v.map(p=>`${(9+(p.E-e0)*s+(44-(e1-e0)*s)/2).toFixed(1)},${(9+(n1-p.N)*s+(44-(n1-n0)*s)/2).toFixed(1)}`).join(' ');
+  return`<svg class="drth" viewBox="0 0 62 62" aria-hidden="true"><rect width="62" height="62" rx="16"/>${cl?`<polygon points="${pts}"/>`:`<polyline points="${pts}"/>`}</svg>`}
+// offset of a closed polygon; rounded corners use the fewest vertices whose straight sides stay outside the true arc,
+// so the flight area always covers the full margin (each side is tangent to the circle of radius d)
+function drOffset(v,d,dir,corner,tol){
+  if(!d||v.length<3)return v.map(p=>({E:p.E,N:p.N}));
+  const ccw=v.reduce((s,a,i)=>{const b=v[(i+1)%v.length];return s+a.E*b.N-b.E*a.N},0)>0;
+  const s=(dir==='out'?(ccw?-1:1):(ccw?1:-1))*d;            // left offset distance (negative = right)
+  if(corner!=='round')return offLines(v,true,s)||[];
+  const n=v.length,out=[],seg=[];
+  for(let k=0;k<n;k++){const a=v[k],b=v[(k+1)%n],l=dist(a,b);if(l<1e-9)continue;const ux=(b.E-a.E)/l,uy=(b.N-a.N)/l;seg.push({a,b,ux,uy,nx:-uy*Math.sign(s),ny:ux*Math.sign(s)})}
+  const m=seg.length,r=Math.abs(s),step=2*Math.acos(r/(r+Math.max(tol,0.01)));
+  for(let k=0;k<m;k++){const A=seg[(k-1+m)%m],B=seg[k],V=B.a,cross=A.ux*B.uy-A.uy*B.ux;
+    const gap=s>0?cross<-1e-12:cross>1e-12;
+    if(gap){let a0=Math.atan2(A.ny,A.nx),a1=Math.atan2(B.ny,B.nx),th=a1-a0;while(th>Math.PI)th-=TAU;while(th<-Math.PI)th+=TAU;
+      const cnt=Math.max(1,Math.ceil(Math.abs(th)/step)),D=th/cnt,R=r/Math.cos(D/2);
+      for(let i=0;i<cnt;i++){const t=a0+D*(i+0.5);out.push({E:V.E+R*Math.cos(t),N:V.N+R*Math.sin(t)})}}
+    else{const p1={E:A.a.E+A.nx*r,N:A.a.N+A.ny*r},p2={E:B.a.E+B.nx*r,N:B.a.N+B.ny*r},den=A.ux*B.uy-A.uy*B.ux;
+      if(Math.abs(den)<1e-12)out.push({E:V.E+B.nx*r,N:V.N+B.ny*r});
+      else{const t=((p2.E-p1.E)*B.uy-(p2.N-p1.N)*B.ux)/den;out.push({E:p1.E+t*A.ux,N:p1.N+t*A.uy})}}}
+  return out;
+}
+// Visvalingam: drop the vertex that changes the shape least until the count fits
+function drReduce(v,max,cl){v=v.map(p=>({...p}));const tri=(a,b,c)=>Math.abs((b.E-a.E)*(c.N-a.N)-(c.E-a.E)*(b.N-a.N))/2;
+  while(v.length>max&&v.length>(cl?3:2)){let bi=-1,ba=Infinity;for(let i=cl?0:1;i<(cl?v.length:v.length-1);i++){const A=tri(v[(i-1+v.length)%v.length],v[i],v[(i+1)%v.length]);if(A<ba){ba=A;bi=i}}v.splice(bi,1)}return v}
+const drFinal=()=>drClosed()?drOffset(dr.verts,dr.off.d,dr.off.dir,dr.off.corner,dr.off.tol):dr.verts;
+function drSetSrc(o){dr.src=o.k;if(o.code)dr.code=o.code;dr.verts=o.v.map(p=>({E:p.E,N:p.N,name:p.name||''}));dr.hist=[];dr.sel=-1}
+function drPush(){dr.hist.push(JSON.stringify(dr.verts));if(dr.hist.length>60)dr.hist.shift()}
+const STEPN=['Elegir','Vértices','Margen','Exportar'];
+function drRender(){
+  if(ptab!=='dron')return;const lim=DR_LIM[dr.mode],fin=drFinal(),nF=fin.length,over=nF>lim,cl=drClosed();
+  $('drSteps').innerHTML=STEPN.map((n,i)=>`<button data-ds="${i}" class="${i===dr.step?'on':i<dr.step?'done':''}" ${i>0&&!dr.verts.length?'disabled':''}${i===2&&!cl?' disabled':''}><i>${i<dr.step?'✓':i+1}</i>${n}</button>`).join('');
+  const meas=(v,extra='')=>`<div class="drmeas"><div class="${v.length>lim?'bad':''}"><b>${v.length} / ${lim}</b><small>${cl?'vértices':'waypoints'}</small></div>${cl?`<div><b>${fmtA(polyArea(v)).split(' (')[0]}</b><small>área${extra}</small></div>`:''}<div><b>${polyLen(v,cl).toFixed(1)} m</b><small>${cl?'perímetro':'recorrido'}</small></div></div>`;
+  let h='';
+  if(dr.step===0){
+    const S=drSources();if(!S.some(o=>o.k===dr.src)&&S.length)drSetSrc(S[0]);
+    h=`<div class="seg" id="drMode"><button data-dm="pg" class="${cl?'on':''}">Polígono de vuelo</button><button data-dm="wp" class="${cl?'':'on'}">Waypoints</button></div>
+      <p class="drlead">${cl?'Contorno cerrado para misiones de mapeo fotogramétrico: la app de vuelo calcula las pasadas dentro del área.':'Secuencia ordenada de puntos para vuelo punto a punto; el dron los recorre en el orden de la lista.'}</p>
+      <div class="row drlim"><label for="drLim">Máximo de ${cl?'vértices':'waypoints'} que acepta tu app de vuelo</label><input id="drLim" type="number" min="3" step="1" inputmode="numeric" value="${lim}"></div>
+      ${S.length?`<div class="drsrc">${S.map(o=>`<button class="drrow ${o.k===dr.src?'on':''}" data-src="${o.k}">${drThumb(o.v,cl)}<span class="grow"><b>${esc(o.t)}</b><small>${esc(o.d)}</small>${o.codes?`<select id="drCode" aria-label="Código">${o.codes.map(c=>`<option ${c===o.code?'selected':''}>${esc(c)}</option>`).join('')}</select>`:''}</span><span class="radio"></span></button>`).join('')}</div>`
+        :`<p class="mut">${cl?'Dibuja un polígono o carga puntos para formar el área.':'Dibuja una polilínea, agrega puntos de replanteo o carga puntos con código.'}</p>`}
+      <div class="row"><button class="on" data-da="next" ${dr.verts.length<(cl?3:2)?'disabled':''}>Revisar vértices</button></div>`;
+  }else if(dr.step===1){
+    const p=dr.sel>=0?dr.verts[dr.sel]:null;
+    h=meas(dr.verts)+`<p class="drlead">Vértice: tócalo y después toca su nueva posición (usa las referencias a objetos activas). <b>+</b>: inserta un vértice en el punto medio del lado.</p>
+      ${p?`<div class="drsel"><b>Vértice ${dr.sel+1}</b><small>E ${f3(p.E)} · N ${f3(p.N)}</small><div class="row"><button class="danger-o" data-da="del" ${dr.verts.length<=(cl?3:2)?'disabled':''}>Eliminar vértice</button><button data-da="unsel">Listo</button></div></div>`:''}
+      ${dr.verts.length>lim?`<div class="alert">Supera el máximo de ${lim}. <button class="mini" data-da="reduce">Simplificar a ${lim}</button></div>`:''}
+      <div class="row"><button data-da="undo" ${dr.hist.length?'':'disabled'}>Deshacer</button><button data-da="back">Atrás</button><button class="on" data-da="next">${cl?'Margen de seguridad':'Exportar'}</button></div>`;
+  }else if(dr.step===2){
+    const o=dr.off;
+    h=meas(fin,o.d?` (${polyArea(fin)>=polyArea(dr.verts)?'+':'−'}${Math.abs(polyArea(fin)-polyArea(dr.verts)).toFixed(0)} m²)`:'')+
+      `<div class="droff"><button data-da="dminus" aria-label="Menos 1 metro">−</button><label><input id="drD" type="number" step="any" min="0" inputmode="decimal" value="${o.d}" aria-label="Margen en metros"><small>metros</small></label><button data-da="dplus" aria-label="Más 1 metro">+</button></div>
+      <div class="drchips">${[0,5,10,20,30].map(v=>`<button data-dq="${v}" class="${+o.d===v?'on':''}">${v?v+' m':'0'}</button>`).join('')}</div>
+      <div class="seg"><button data-dd="out" class="${o.dir==='out'?'on':''}">Hacia afuera</button><button data-dd="in" class="${o.dir==='in'?'on':''}">Hacia adentro</button></div>
+      <div class="seg"><button data-dc="sharp" class="${o.corner==='sharp'?'on':''}">Esquinas vivas</button><button data-dc="round" class="${o.corner==='round'?'on':''}">Redondeadas</button></div>
+      ${o.corner==='round'?`<div class="drtol"><span>Tolerancia de la curva</span>${[0.25,0.5,1,2].map(t=>`<button data-dt="${t}" class="${o.tol===t?'on':''}">${t} m</button>`).join('')}</div><p class="drlead">Cada esquina se traza con los vértices mínimos cuya separación del arco no supera ${o.tol} m. Los lados son tangentes por fuera del arco, de modo que el margen nunca queda por debajo de la distancia indicada.</p>`:''}
+      ${over?`<div class="alert">${nF} vértices: supera el máximo de ${lim}. Aumenta la tolerancia de la curva o usa esquinas vivas.</div>`:''}
+      ${nF<3?'<div class="alert">Con ese margen hacia adentro el área desaparece.</div>':''}
+      <div class="row"><button data-da="back">Atrás</button><button class="on" data-da="next" ${nF<3?'disabled':''}>Exportar</button></div>`;
+  }else{
+    const z=ZN(),first=fin.slice(0,4).map((p,i)=>{const[la,lo]=utm2ll(p.E,p.N,z);return`<tr><td>${i+1}</td><td class="gm">${gmaps(la,lo)}</td></tr>`}).join('');
+    h=meas(fin)+`<dl class="drsum"><dt>Tipo</dt><dd>${cl?'Polígono de mapeo':'Ruta de waypoints'}</dd>${cl?`<dt>Margen</dt><dd>${dr.off.d?`${dr.off.d} m ${dr.off.dir==='out'?'hacia afuera':'hacia adentro'} · esquinas ${dr.off.corner==='round'?'redondeadas':'vivas'}`:'Sin margen'}</dd>`:''}<dt>Formato</dt><dd>KML · WGS84 (longitud, latitud) · altura 0: la altitud de vuelo se define en la app</dd></dl>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Google Maps (lat, lon)</th></tr></thead><tbody>${first}</tbody>${nF>4?`<tfoot><tr><td colspan="2" class="mut">y ${nF-4} más</td></tr></tfoot>`:''}</table></div>
+      ${over?`<div class="alert">${nF} ${cl?'vértices':'waypoints'}: supera el máximo de ${lim}. Redúcelos en Vértices o en Margen.</div>`:''}
+      <div class="row"><label class="mut" for="drName">Nombre</label><input id="drName" type="text" value="${esc(dr.name)}" style="flex:1"></div>
+      <div class="row"><button data-da="back">Atrás</button><button class="on" data-da="kml" ${over?'disabled':''}>Guardar KML</button></div><small id="drMsg" class="mut"></small>`;
+  }
+  $('drBody').innerHTML=h;draw();
+}
+function drKml(){
+  const z=ZN(),L=drFinal(),c=p=>{const[la,lo]=utm2ll(p.E,p.N,z);return`${lo.toFixed(8)},${la.toFixed(8)},0`},nm=esc(dr.name);
+  const head=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n<name>${nm}</name>\n<Placemark>\n<name>${nm}</name>\n`;
+  if(drClosed()){const pts=L.map(c);pts.push(pts[0]);return head+`<Polygon>\n<outerBoundaryIs>\n<LinearRing>\n<coordinates>\n${pts.join('\n')}\n</coordinates>\n</LinearRing>\n</outerBoundaryIs>\n</Polygon>\n</Placemark>\n</Document>\n</kml>\n`}
+  return head+`<LineString>\n<tessellate>1</tessellate>\n<coordinates>\n${L.map(c).join('\n')}\n</coordinates>\n</LineString>\n</Placemark>\n</Document>\n</kml>\n`;
+}
+const drFit=()=>fitTo(drFinal().concat(dr.verts));
+function drGo(st){dr.step=st;dr.sel=-1;if(st===1||st===2){setSheet('half');fitTo(st===2?drFinal().concat(dr.verts):dr.verts)}else setSheet('full');drRender()}
+$('drBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.dm){dr.mode=b.dataset.dm;dr.src=null;dr.verts=[];drRender();return}
+  if(b.dataset.src){if(e.target.closest('select'))return;const o=drSources().find(x=>x.k===b.dataset.src);if(o)drSetSrc(o);drRender();return}
+  if(b.dataset.dq!==undefined){dr.off.d=+b.dataset.dq;drRender();drFit();return}
+  if(b.dataset.dd){dr.off.dir=b.dataset.dd;drRender();drFit();return}
+  if(b.dataset.dc){dr.off.corner=b.dataset.dc;drRender();return}
+  if(b.dataset.dt){dr.off.tol=+b.dataset.dt;drRender();return}
+  const a=b.dataset.da,cl=drClosed();
+  if(a==='next')drGo(dr.step===1&&!cl?3:dr.step+1);
+  else if(a==='back')drGo(dr.step===3&&!cl?1:dr.step-1);
+  else if(a==='del'&&dr.sel>=0){drPush();dr.verts.splice(dr.sel,1);dr.sel=-1;drRender()}
+  else if(a==='unsel'){dr.sel=-1;drRender()}
+  else if(a==='undo'&&dr.hist.length){dr.verts=JSON.parse(dr.hist.pop());dr.sel=-1;drRender()}
+  else if(a==='reduce'){drPush();dr.verts=drReduce(dr.verts,DR_LIM[dr.mode],cl);drRender()}
+  else if(a==='dminus'){dr.off.d=Math.max(0,+(dr.off.d-1).toFixed(3));drRender();drFit()}
+  else if(a==='dplus'){dr.off.d=+(+dr.off.d+1).toFixed(3);drRender();drFit()}
+  else if(a==='kml'){const base=(dr.name||'mision').replace(/[^\w\- ]+/g,'').trim()||'mision';saveFile(base+'.kml',drKml(),'application/vnd.google-earth.kml+xml',$('drMsg'))}
+});
+$('drBody').addEventListener('change',e=>{if(e.target.id==='drLim'){const v=Math.max(3,Math.round(+e.target.value||0));DR_LIM[dr.mode]=v;try{localStorage.setItem(dr.mode==='pg'?'drLimPg':'drLimWp',v)}catch(_){}drRender();return}if(e.target.id==='drCode'){dr.code=e.target.value;const o=drSources().find(x=>x.k==='code');if(o)drSetSrc(o);drRender()}
+  else if(e.target.id==='drD'){const v=+e.target.value;if(v>=0){dr.off.d=v;drRender();drFit()}}
+  else if(e.target.id==='drName')dr.name=e.target.value.trim()||'mision'});
+$('drSteps').addEventListener('click',e=>{const b=e.target.closest('[data-ds]');if(b&&!b.disabled)drGo(+b.dataset.ds)});
+// map interaction while editing vertices
+function drTap(x,y){
+  if(dr.step!==1)return false;const v=dr.verts,cl=drClosed(),n=v.length;
+  let bi=-1,bd=22;v.forEach((p,i)=>{const[sx,sy]=toS(p.E,p.N),d=Math.hypot(sx-x,sy-y);if(d<bd){bd=d;bi=i}});
+  if(bi>=0){dr.sel=dr.sel===bi?-1:bi;drRender();return true}
+  for(let i=0;i<(cl?n:n-1);i++){const a=v[i],b=v[(i+1)%n],[mx,my]=toS((a.E+b.E)/2,(a.N+b.N)/2);
+    if(Math.hypot(mx-x,my-y)<18){drPush();v.splice(i+1,0,{E:(a.E+b.E)/2,N:(a.N+b.N)/2,name:''});dr.sel=i+1;drRender();return true}}
+  if(dr.sel>=0){const q=snapAt(x,y);drPush();v[dr.sel]={E:q.E,N:q.N,name:q.name||''};drRender();return true}
+  return true;
+}
+function drawDron(){
+  if(ptab!=='dron'||!dr.verts.length||dr.step===0)return;
+  const acc=cssv('--acc')||'#0b57d0',mut=getComputedStyle(document.body).getPropertyValue('--mut')||'#666',cl=drClosed(),bg=cssv('--float')||'#fff',onacc=cssv('--onacc')||'#fff';
+  const path=(L,close)=>{ctx.beginPath();L.forEach((p,i)=>{const[x,y]=toS(p.E,p.N);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});if(close)ctx.closePath()};
+  ctx.save();
+  if(dr.step>=2&&cl&&dr.off.d){const F=drFinal();ctx.setLineDash([7,5]);ctx.strokeStyle=mut;ctx.lineWidth=1.8;path(dr.verts,true);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=acc;ctx.globalAlpha=.14;path(F,true);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=acc;ctx.lineWidth=3;path(F,true);ctx.stroke();
+    F.forEach(p=>{const[x,y]=toS(p.E,p.N);ctx.beginPath();ctx.arc(x,y,4.5,0,TAU);ctx.fillStyle=bg;ctx.fill();ctx.lineWidth=2;ctx.stroke()});ctx.restore();return}
+  ctx.fillStyle=acc;ctx.globalAlpha=cl?.12:0;path(dr.verts,cl);if(cl)ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=acc;ctx.lineWidth=3;path(dr.verts,cl);ctx.stroke();
+  const n=dr.verts.length;
+  if(dr.step===1)for(let i=0;i<(cl?n:n-1);i++){const a=dr.verts[i],b=dr.verts[(i+1)%n],[mx,my]=toS((a.E+b.E)/2,(a.N+b.N)/2);
+    ctx.beginPath();ctx.arc(mx,my,8.5,0,TAU);ctx.fillStyle=bg;ctx.fill();ctx.setLineDash([3,2.5]);ctx.lineWidth=1.6;ctx.strokeStyle=acc;ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(mx-4,my);ctx.lineTo(mx+4,my);ctx.moveTo(mx,my-4);ctx.lineTo(mx,my+4);ctx.lineWidth=2;ctx.stroke()}
+  ctx.font='700 11px "Google Sans Flex",Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  dr.verts.forEach((p,i)=>{const[x,y]=toS(p.E,p.N),on=i===dr.sel,r=on?13:10;
+    if(on){ctx.beginPath();ctx.arc(x,y,20,0,TAU);ctx.globalAlpha=.2;ctx.fillStyle=acc;ctx.fill();ctx.globalAlpha=1}
+    ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=on?acc:bg;ctx.fill();ctx.lineWidth=2.4;ctx.strokeStyle=acc;ctx.stroke();ctx.fillStyle=on?onacc:acc;ctx.fillText(String(i+1),x,y+.5)});
+  ctx.restore();
 }
 
 // ---- OSM vector basemap (Overpass) ----
@@ -1691,9 +1900,9 @@ function dxf(){
     if(isFinite(p.Z)){g(0,'TEXT');g(8,'COTAS');g(10,n(p.E+0.2));g(20,n(p.N-0.45));g(30,n(z));g(40,'0.2');g(1,p.Z.toFixed(3))}
   }
   for(const e of ents){
-    if(e.t==='ln'){g(0,'LINE');g(8,'LINEAS');g(10,n(e.v[0].E));g(20,n(e.v[0].N));g(30,0);g(11,n(e.v[1].E));g(21,n(e.v[1].N));g(31,0)}
-    else if(isPath(e)){const ly=e.code?'LIN_'+lay(e.code):e.t==='pg'?'POLIGONOS':'POLILINEAS';g(0,'POLYLINE');g(8,ly);g(66,1);g(10,0);g(20,0);g(30,0);g(70,isClosed(e)?1:0);
-      e.v.forEach(v=>{g(0,'VERTEX');g(8,ly);g(10,n(v.E));g(20,n(v.N));g(30,0)});g(0,'SEQEND');g(8,ly)}
+    if(e.t==='ln'){const z=v=>okZ(v.Z)?n(+v.Z):0;g(0,'LINE');g(8,'LINEAS');g(10,n(e.v[0].E));g(20,n(e.v[0].N));g(30,z(e.v[0]));g(11,n(e.v[1].E));g(21,n(e.v[1].N));g(31,z(e.v[1]))}
+    else if(isPath(e)){const ly=e.code?'LIN_'+lay(e.code):e.t==='pg'?'POLIGONOS':'POLILINEAS';const d3=e.v.every(v=>okZ(v.Z));g(0,'POLYLINE');g(8,ly);g(66,1);g(10,0);g(20,0);g(30,0);g(70,(isClosed(e)?1:0)|(d3?8:0));
+      e.v.forEach(v=>{g(0,'VERTEX');g(8,ly);g(10,n(v.E));g(20,n(v.N));g(30,d3?n(+v.Z):0);if(d3)g(70,32)});g(0,'SEQEND');g(8,ly)}
     else if(e.t==='ci'){g(0,'CIRCLE');g(8,'CIRCULOS');g(10,n(e.E));g(20,n(e.N));g(30,0);g(40,n(e.r))}
     else if(e.t==='ar'){g(0,'ARC');g(8,'ARCOS');g(10,n(e.E));g(20,n(e.N));g(30,0);g(40,n(e.r));g(50,(nAng(e.a0)*180/Math.PI).toFixed(8));g(51,(nAng(e.a1)*180/Math.PI).toFixed(8))}
     else if(e.t==='rp'){const z=okZ(e.Z)?e.Z:0;g(0,'POINT');g(8,'REPLANTEO');g(10,n(e.E));g(20,n(e.N));g(30,n(z));g(0,'TEXT');g(8,'REPLANTEO');g(10,n(e.E+0.25));g(20,n(e.N-0.5));g(30,n(z));g(40,'0.3');g(1,clean(e.name))}
@@ -1912,15 +2121,15 @@ const LP_MS=3000;
 const TIPS={zIn:'Acercar el mapa',zOut:'Alejar el mapa',zFit:'Ver todo: ajusta el mapa a todos los puntos y dibujos',bUndo:'Deshacer el último cambio del dibujo',bRedo:'Rehacer lo que deshiciste',
   tNames:'Mostrar u ocultar los nombres de los puntos',tCodes:'Mostrar u ocultar los códigos de los puntos',tNew:'Acercar a los puntos nuevos desde la última revisión',tGps:'Mostrar tu posición del teléfono y navegar hasta un punto',
   bSnap:'Referencias a objetos: el toque se pega a puntos, vértices, intersecciones…',bOrtho:'Orto: líneas solo horizontales o verticales',bOsCfg:'Elegir qué referencias a objetos usar y el rastreo polar',
-  pjBtn:'Proyecto: nombre, guardar, abrir o empezar uno nuevo',fab:'Ver y editar las propiedades del elemento seleccionado',
+  pjBtn:'Proyecto: archivo, respaldo y recuperación',fab:'Ver y editar las propiedades del elemento seleccionado',
   v3rl:'Girar la vista 15° a la izquierda',v3rr:'Girar la vista 15° a la derecha',v3up:'Ver más desde arriba',v3dn:'Ver más de lado',v3fit:'Centrar y ajustar la vista 3D',v3props:'Propiedades del punto tocado',
-  bOsmGet:'Descargar calles, edificios y ríos de OpenStreetMap alrededor de tus puntos',bOsmCancel:'Detener la descarga',shX:'Cerrar esta ventana'};
+  bOsmGet:'Descargar vectores de OpenStreetMap dentro del margen indicado',bOsmCancel:'Detener la descarga',shX:'Cerrar esta ventana'};
 const TOOLTIPS={sel:'Seleccionar: toca un punto o elemento para ver sus datos',ln:'Línea: dos toques por tramo; se encadenan',pl:'Polilínea: toca cada vértice y luego Terminar o Cerrar',pg:'Polígono: toca los vértices; se cierra solo',ci:'Círculo: toca el centro y luego el borde, o escribe el radio',
-  rp:'Replanteo: toca el mapa para crear un punto a replantear',meas:'Medir distancia, azimut y desnivel entre dos puntos',tx:'Texto: toca donde va y escríbelo',del:'Borrar: toca un elemento para eliminarlo',
+  rp:'Replanteo: toca el mapa para crear un punto a replantear',meas:'Medir distancia horizontal, azimut y desnivel entre dos puntos',tx:'Texto: toca donde va y escríbelo',del:'Borrar: toca un elemento para eliminarlo',
   off:'Desfase (OFFSET): escribe la distancia, toca el objeto y luego el lado. «Por punto» copia pasando por donde toques',tr:'Recortar (TRIM): toca la parte que sobra; se corta en los cruces con otros objetos',ex:'Alargar (EXTEND): toca cerca del extremo y se alarga hasta el siguiente objeto'};
 function tipFor(el){
   if(el.dataset.tip)return el.dataset.tip;if(el.id&&TIPS[el.id])return TIPS[el.id];if(el.dataset.t&&TOOLTIPS[el.dataset.t])return TOOLTIPS[el.dataset.t];
-  if(el.dataset.tab)return({datos:'Cargar TXT, mapa base e imagen de fondo',dibujo:'Herramientas de dibujo CAD',replanteo:'Puntos a replantear y datos desde la estación',['3d']:'Ver los puntos en 3D',archivos:'Capas cargadas, revisión y códigos',exportar:'Sacar TXT, DXF, KML y el proyecto',geo:'Coordenadas geográficas y KML para dron'})[el.dataset.tab];
+  if(el.dataset.tab)return({datos:'Cargar TXT, mapa base e imagen de fondo',dibujo:'Herramientas de dibujo CAD',replanteo:'Puntos a replantear y datos desde la estación',['3d']:'Ver los puntos en 3D',archivos:'Capas cargadas, revisión y códigos',exportar:'Sacar TXT, DXF, KML y el proyecto',geo:'Coordenadas geográficas (WGS84)',dron:'Plan de vuelo en KML'})[el.dataset.tab];
   if(el.dataset.v)return 'Cambiar a la vista '+el.textContent.trim();
   if(el.dataset.a==='del'&&el.closest('#layerList'))return 'Quitar esta capa del proyecto';
   if(el.dataset.a==='vis')return 'Mostrar u ocultar esta capa';
@@ -2076,7 +2285,7 @@ function applyTheme(){const p=themePref(),d=p==='dark'||(p==='auto'&&darkMQ.matc
 darkMQ.addEventListener?.('change',applyTheme);
 document.addEventListener('click',e=>{const b=e.target.closest('#themeSeg [data-th]');if(!b)return;try{localStorage.setItem('visorTheme',b.dataset.th)}catch(_){}applyTheme()});
 applyTheme();
-if(location.hash==='#t')window.__T={vis:()=>vis(),get ents(){return ents},set ents(v){ents=v},setTool:t=>setTool(t),tapW:(E,N)=>{const[x,y]=toS(E,N);tap(x,y)},fitW:L=>fitTo(L),cad:o=>{if('std' in o){cadStd=o.std}if(o.edges)cadEdges=new Set(o.edges);if('phase' in o)cadPhase=o.phase;if('d' in o)offD=o.d;if('thru' in o)offThru=o.thru;if('multi' in o)offMulti=o.multi},note:()=>cadNote,dxf:()=>dxf(),openPanel:(...a)=>openPanel(...a),draw:()=>draw(),after:()=>after()};
+if(location.hash==='#t')window.__T={v3:()=>v3,dr:()=>dr,drOffset:(...a)=>drOffset(...a),drReduce:(...a)=>drReduce(...a),drKml:()=>drKml(),vis:()=>vis(),get ents(){return ents},set ents(v){ents=v},setTool:t=>setTool(t),tapW:(E,N)=>{const[x,y]=toS(E,N);tap(x,y)},fitW:L=>fitTo(L),cad:o=>{if('std' in o){cadStd=o.std}if(o.edges)cadEdges=new Set(o.edges);if('phase' in o)cadPhase=o.phase;if('d' in o)offD=o.d;if('thru' in o)offThru=o.thru;if('multi' in o)offMulti=o.multi},note:()=>cadNote,dxf:()=>dxf(),openPanel:(...a)=>openPanel(...a),draw:()=>draw(),after:()=>after()};
 ['v3tin','v3stem','v3nm','v3cad','tNames','tCodes','bSnap','bOrtho'].forEach(id=>{const b=$(id);if(b)b.classList.add('tg')});
 // ---- start ----
 {const nj=document.getElementById('nojs');if(nj){window.NOJS=nj.outerHTML;nj.remove()}}
@@ -2439,6 +2648,38 @@ details[open]{padding-bottom:12px}
 .rkbtns svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 .rkbtns button.danger:disabled{opacity:.4}
 .ack{display:flex;gap:10px;align-items:center;font-size:14px;padding:6px 4px;cursor:pointer}.ack input{width:22px;height:22px;accent-color:var(--err)}
+/* drone panel */
+.dstp{display:flex;gap:4px;margin:2px 0 14px}.dstp button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--mut);padding:0;min-height:0}
+.dstp i{font-style:normal;width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:var(--s3);font-size:12px}
+.dstp button.on{color:var(--acc)}.dstp button.on i{background:var(--acc);color:var(--onacc)}.dstp button.done i{background:var(--pc);color:var(--onpc)}.dstp button:disabled{opacity:.4}
+.drlead{font-size:14px;color:var(--mut);margin:10px 4px;line-height:1.45}
+.drsrc{display:flex;flex-direction:column;gap:3px}
+.drrow{display:flex;gap:12px;align-items:center;text-align:left;background:var(--s1);border:0;border-radius:8px;padding:10px 14px;min-height:76px;width:100%;color:var(--ink);font:inherit}
+.drrow:first-child{border-radius:22px 22px 8px 8px}.drrow:last-child{border-radius:8px 8px 22px 22px}.drrow:only-child{border-radius:22px}
+.drrow b{display:block;font-size:16px}.drrow small{display:block;font-size:13px;color:var(--mut)}.drrow.on{background:var(--pc)}.drrow.on b,.drrow.on small{color:var(--onpc)}
+.drrow select{margin-top:6px;min-height:40px;border-radius:12px;padding:0 10px;font:inherit}
+.drth{flex:none;width:62px;height:62px}.drth rect{fill:var(--s2)}.drth polygon,.drth polyline{fill:var(--acc);fill-opacity:.16;stroke:var(--acc);stroke-width:2.2;stroke-linejoin:round}.drth polyline{fill:none}
+.radio{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--out)}.drrow.on .radio{border:7px solid var(--acc)}
+.drmeas{display:flex;gap:6px;margin:0 0 6px}.drmeas div{flex:1;background:var(--s1);border-radius:16px;padding:10px 12px}.drmeas b{display:block;font-size:18px;font-weight:600}.drmeas small{font-size:12px;color:var(--mut)}.drmeas .bad{background:var(--errc);color:var(--err)}
+.drsel{background:var(--s1);border-radius:18px;padding:12px 14px;margin:6px 0}.drsel b{display:block}.drsel small{color:var(--mut)}
+.droff{display:flex;gap:10px;align-items:stretch;margin:6px 0 10px}.droff>button{width:56px;min-height:56px;border:0;border-radius:18px;background:var(--pc);color:var(--onpc);font-size:26px;padding:0}
+.droff label{flex:1;background:var(--s1);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px}
+.droff input{width:100%;text-align:center;font:inherit;font-size:28px!important;font-weight:700;border:0!important;background:transparent!important;min-height:40px}.droff small{font-size:12px;color:var(--mut)}
+.drchips{display:flex;gap:6px;margin-bottom:10px}.drchips button{flex:1;padding:0;min-height:40px;border-radius:14px}.drchips button.on{background:var(--pc);color:var(--onpc);border-color:transparent}
+[data-p=dron] .seg{margin-bottom:8px}.drlim{align-items:center;font-size:13px;color:var(--mut)}.drlim label{flex:1}.drlim input{width:84px;min-height:40px;text-align:center;font:inherit;font-size:16px}[data-p=dron] .seg button{font-size:14px}.drmeas b{font-size:16px!important;white-space:nowrap}
+.drtol{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}.drtol span{flex-basis:100%;font-weight:600}.drtol button{min-height:36px;padding:0 12px;border-radius:12px}.drtol button.on{background:var(--pc);color:var(--onpc);border-color:transparent}
+.drsum{background:var(--s1);border-radius:18px;padding:12px 16px;margin:8px 0}
+td.gm{font-variant-numeric:tabular-nums;white-space:nowrap}
+.v3tb{position:absolute;left:12px;top:calc(var(--topH) + env(safe-area-inset-top) + 74px);display:flex;gap:2px;background:var(--float);border-radius:28px;padding:4px;box-shadow:var(--sh);border:1px solid var(--edge)}
+.v3tb button{border:0;background:transparent;color:var(--mut);min-height:48px;border-radius:24px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.v3tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.v3tb button.on{background:var(--pc);color:var(--onpc)}.v3tb button:not(.on) span{display:none}
+.v3m{position:absolute;left:12px;right:12px;bottom:calc(var(--sheetH) + var(--navh) + 66px);background:var(--float);border-radius:20px;padding:10px 12px;box-shadow:var(--sh);border:1px solid var(--edge);font-size:13px;max-height:30vh;overflow:auto}
+.v3m b{font-weight:600}.v3m small{display:block;color:var(--mut);margin-top:2px;line-height:1.35}.v3m .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 2px}.v3m .kv div{background:var(--s2);border-radius:12px;padding:6px 8px;min-width:0}.v3m .kv span{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v3m .kv b{display:block;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v3mh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.v3m .row{margin-top:6px;gap:6px}.v3m .row button{min-height:36px;padding:0 12px;font-size:13px}.v3note{color:var(--acc)!important;font-weight:600}
+.mapbox:not(.m3d) .v3tb,.mapbox:not(.m3d) .v3m{display:none}
+body.client [data-v3t=draw]{display:none}
+@media (min-width:900px),(min-width:640px) and (orientation:landscape){.v3m{bottom:72px;right:auto;width:420px}}
 /* toast above an open property sheet */
 body:has(#sheet:not([hidden])) .toast{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
 </style>
