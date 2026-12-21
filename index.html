@@ -2277,6 +2277,13 @@ function applyTheme(){const p=themePref(),d=p==='dark'||(p==='auto'&&darkMQ.matc
 darkMQ.addEventListener?.('change',applyTheme);
 document.addEventListener('click',e=>{const b=e.target.closest('#themeSeg [data-th]');if(!b)return;try{localStorage.setItem('visorTheme',b.dataset.th)}catch(_){}applyTheme()});
 applyTheme();
+// ---- wide layout: collapse / expand the side panel ----
+{const b=document.createElement('button');b.id='sideTg';b.setAttribute('aria-label','Ocultar o mostrar el panel lateral');
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';document.body.append(b);
+ const redraw=()=>{if(mode==='3d')render3d();else draw()};
+ b.onclick=()=>{document.body.classList.toggle('sideoff');requestAnimationFrame(redraw)};
+ const op=openPanel;openPanel=function(t,st){const was=document.body.classList.contains('sideoff');document.body.classList.remove('sideoff');op(t,st);if(was)requestAnimationFrame(redraw)};
+}
 // ---- compact mode for short phone screens ----
 {const B=document.body,T=document.querySelector('.tools'),sc=$('scale'),tb=$('tbar');
  const m=document.createElement('button');m.id='tMore';m.setAttribute('aria-label','Capas, GPS y Ver todo');
@@ -2739,6 +2746,18 @@ body.cmp #tMore{display:grid!important;place-items:center}
 body.cmp .tools.open #tMore{background:var(--pc)!important;color:var(--onpc)}
 .taplab{position:fixed;z-index:60;background:var(--ink,#1b1b1f);color:var(--bg,#fff);font:600 12px/1 system-ui,sans-serif;padding:6px 9px;border-radius:8px;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;opacity:0;transition:opacity .15s}
 .taplab.on{opacity:.92}
+/* wide layout: keep map overlays clear of the side panel; panel can be collapsed */
+#sideTg{display:none}
+@media (min-width:900px),(min-width:640px) and (orientation:landscape){
+  body:not(.client) .v3lab,body:not(.client) .v3leg,body:not(.client) .v3card,body:not(.client) .v3tb,body:not(.client) .v3m{left:456px!important}
+  body.sideoff .v3lab,body.sideoff .v3leg,body.sideoff .v3card,body.sideoff .v3tb,body.sideoff .v3m{left:60px!important}
+  body.sideoff .bsheet{display:none!important}
+  body.sideoff .dock{left:12px!important}
+  #sideTg{display:grid;place-items:center;position:fixed;z-index:15;left:440px;top:50%;transform:translateY(-50%);width:28px;height:64px;min-height:64px;padding:0;border-radius:14px;background:var(--float);color:var(--ink);border:1px solid var(--edge);box-shadow:var(--sh)}
+  #sideTg svg{width:18px;height:18px;transition:transform .2s}
+  body.sideoff #sideTg{left:12px}
+  body.sideoff #sideTg svg{transform:rotate(180deg)}
+}
 /* toast above an open property sheet */
 body:has(#sheet:not([hidden])) .toast{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
 </style>
