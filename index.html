@@ -273,6 +273,14 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
     <textarea id="txt" spellcheck="false" aria-label="Contenido del archivo" placeholder="1,E0,699722.717,1662441.579,2029.918"></textarea>
     <div class="row"><button id="bAdd" class="on">Agregar como capa</button></div>
   </div>
+  <div class="row2" id="stRow">
+    <div class="ic green"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></div>
+    <div class="grow"><b>Recibir de la estación</b><small>Bluetooth SPP. En la estación: Data output → Bluetooth → Output to App → datos de coordenada, formato «nombre, código, este, norte, z». Cada envío actualiza la capa de la estación y resalta los puntos nuevos; la conexión queda abierta para los siguientes envíos.</small>
+      <div class="row" id="stDevRow" hidden><select id="stDev" aria-label="Estación emparejada"></select></div>
+      <div class="row"><button id="bStConn" class="on">Conectar</button><button id="bStOff" hidden>Desconectar</button></div>
+      <small id="stMsg" class="mut" aria-live="polite"></small>
+    </div>
+  </div>
   <div class="row2">
     <div class="ic blue"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></div>
     <div class="grow"><b>Mapa base OpenStreetMap</b><small>Vectores de calles, edificaciones, ríos y vegetación dentro del margen alrededor de los puntos. Se guardan en el proyecto: la descarga requiere conexión, el uso no.</small>
@@ -2115,7 +2123,7 @@ const TIPS={zIn:'Acercar el mapa',zOut:'Alejar el mapa',zFit:'Ver todo: ajusta e
   bSnap:'Referencias a objetos: el toque se pega a puntos, vértices, intersecciones…',bOrtho:'Orto: líneas solo horizontales o verticales',bOsCfg:'Elegir qué referencias a objetos usar y el rastreo polar',
   pjBtn:'Proyecto: archivo, respaldo y recuperación',fab:'Ver y editar las propiedades del elemento seleccionado',
   v3rl:'Girar la vista 15° a la izquierda',v3rr:'Girar la vista 15° a la derecha',v3up:'Ver más desde arriba',v3dn:'Ver más de lado',v3fit:'Centrar y ajustar la vista 3D',v3props:'Propiedades del punto tocado',
-  bOsmGet:'Descargar vectores de OpenStreetMap dentro del margen indicado',bOsmCancel:'Detener la descarga',shX:'Cerrar esta ventana'};
+  bOsmGet:'Descargar vectores de OpenStreetMap dentro del margen indicado',bStConn:'Abrir la conexión Bluetooth con la estación para recibir sus envíos',bOsmCancel:'Detener la descarga',shX:'Cerrar esta ventana'};
 const TOOLTIPS={sel:'Seleccionar: toca un punto o elemento para ver sus datos',ln:'Línea: dos toques por tramo; se encadenan',pl:'Polilínea: toca cada vértice y luego Terminar o Cerrar',pg:'Polígono: toca los vértices; se cierra solo',ci:'Círculo: toca el centro y luego el borde, o escribe el radio',
   rp:'Replanteo: toca el mapa para crear un punto a replantear',meas:'Medir distancia horizontal, azimut y desnivel entre dos puntos',tx:'Texto: toca donde va y escríbelo',del:'Borrar: toca un elemento para eliminarlo',
   off:'Desfase (OFFSET): escribe la distancia, toca el objeto y luego el lado. «Por punto» copia pasando por donde toques',tr:'Recortar (TRIM): toca la parte que sobra; se corta en los cruces con otros objetos',ex:'Alargar (EXTEND): toca cerca del extremo y se alarga hasta el siguiente objeto'};
@@ -2277,6 +2285,50 @@ function applyTheme(){const p=themePref(),d=p==='dark'||(p==='auto'&&darkMQ.matc
 darkMQ.addEventListener?.('change',applyTheme);
 document.addEventListener('click',e=>{const b=e.target.closest('#themeSeg [data-th]');if(!b)return;try{localStorage.setItem('visorTheme',b.dataset.th)}catch(_){}applyTheme()});
 applyTheme();
+// ---- receive points from the total station over Bluetooth SPP ----
+// Native (Android APK): Capacitor plugin "StationSpp". Desktop Chrome/Edge: Web Serial (paired SPP ports).
+{const ST={port:null,reader:null,nat:null,buf:'',lines:[],t:0,name:'Estación (Bluetooth)',dev:''};
+ const P=()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.StationSpp;
+ const msg=t=>{$('stMsg').textContent=t};
+ const ui=on=>{$('bStConn').hidden=on;$('bStOff').hidden=!on;$('stDevRow').hidden=on||!P()};
+ const feed=chunk=>{ST.buf+=chunk;const parts=ST.buf.split(/\r\n|\r|\n/);ST.buf=parts.pop();
+   for(const l of parts)if(l.trim())ST.lines.push(l.trim());
+   clearTimeout(ST.t);ST.t=setTimeout(flush,1200)};
+ function flush(){if(ST.buf.trim()){ST.lines.push(ST.buf.trim());ST.buf=''}
+   if(!ST.lines.length)return;
+   const L=layers.find(l=>l.name===ST.name),map=new Map();
+   (L?L.text.split(/\r?\n/):[]).filter(x=>x.trim()).forEach(x=>map.set(x.split(/[,;\t]/)[0].trim(),x));
+   let add=0,upd=0;
+   for(const x of ST.lines){const k=x.split(/[,;\t]/)[0].trim();if(!map.has(k))add++;else if(map.get(k)!==x)upd++;map.set(k,x)}
+   const n=ST.lines.length;ST.lines=[];
+   addLayer(ST.name,[...map.values()].join('\n'),true);rebuild(!L);
+   msg(`Recibidos ${n} registros · ${add} nuevos${upd?` · ${upd} actualizados`:''} · ${new Date().toLocaleTimeString()}`);
+   gpsMsg(add?`${add} punto(s) nuevo(s) de la estación`:'Envío recibido: sin puntos nuevos')}
+ async function connSerial(){
+   const port=await navigator.serial.requestPort();
+   await port.open({baudRate:9600});ST.port=port;ui(true);msg('Conectado. Envía los datos desde la estación.');
+   const dec=new TextDecoderStream('latin1');port.readable.pipeTo(dec.writable).catch(()=>{});
+   ST.reader=dec.readable.getReader();
+   try{for(;;){const{value,done}=await ST.reader.read();if(done)break;if(value)feed(value)}}
+   catch(e){msg('Conexión perdida: '+(e.message||e))}
+   finally{try{ST.reader.releaseLock()}catch(e){}try{await port.close()}catch(e){}ST.port=null;ui(false)}}
+ async function listNat(){const p=P();try{const r=await p.list();const d=r.devices||[];
+   $('stDev').innerHTML=d.length?d.map(x=>`<option value="${esc(x.address)}">${esc(x.name||x.address)}</option>`).join(''):'<option value="">Sin equipos emparejados</option>';
+   const last=LS.get('stDev');if(last&&d.some(x=>x.address===last))$('stDev').value=last;$('stDevRow').hidden=false}
+   catch(e){msg('Sin permiso de Bluetooth: '+(e.message||e))}}
+ async function connNat(){const p=P(),a=$('stDev').value;if(!a){msg('Empareja la estación en los ajustes de Bluetooth del teléfono.');return}
+   msg('Conectando…');
+   if(!ST.nat){ST.nat=[await p.addListener('data',d=>feed(d.text||'')),await p.addListener('state',d=>{if(!d.connected){ui(false);msg(d.error?'Conexión perdida: '+d.error:'Desconectado')}})]}
+   await p.connect({address:a});LS.set('stDev',a);ui(true);msg('Conectado. Envía los datos desde la estación.')}
+ $('bStConn').onclick=async()=>{try{
+   if(P())await connNat();
+   else if('serial' in navigator)await connSerial();
+   else msg('Este navegador no tiene acceso a Bluetooth clásico. Usa Chrome o Edge en la PC (puerto serie de la estación emparejada) o la app Android de UTM Total.')}
+   catch(e){ui(false);msg(e&&e.name==='NotFoundError'?'No se eligió ningún puerto.':'No se pudo conectar: '+(e.message||e))}};
+ $('bStOff').onclick=async()=>{try{if(P())await P().disconnect();else if(ST.reader)await ST.reader.cancel()}catch(e){}ui(false);msg('Desconectado')};
+ if(P())listNat();
+ window.__st={feed,flush};
+}
 // ---- wide layout: collapse / expand the side panel ----
 {const b=document.createElement('button');b.id='sideTg';b.setAttribute('aria-label','Ocultar o mostrar el panel lateral');
  b.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';document.body.append(b);
@@ -2758,6 +2810,7 @@ body.cmp .tools.open #tMore{background:var(--pc)!important;color:var(--onpc)}
   body.sideoff #sideTg{left:12px}
   body.sideoff #sideTg svg{transform:rotate(180deg)}
 }
+#stRow [hidden]{display:none!important}
 /* toast above an open property sheet */
 body:has(#sheet:not([hidden])) .toast{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
 </style>
