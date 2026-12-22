@@ -436,6 +436,14 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
     </div>
   </div>
   <div class="row2">
+    <div class="ic blue"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M8 12h8M8 16h8M8 8h4"/></svg></div>
+    <div class="grow"><b>Puntos del levantamiento</b><small id="ptMsg">TXT con los puntos de las capas visibles, en el orden de cada archivo; cotas faltantes como 0.000. Sirve para volver a cargarlos en la estación, en otra libreta o en otro programa.</small>
+      <div class="row"><select id="ptFmt" aria-label="Formato del TXT de puntos"><option value="PCENZ">P, Código, E, N, Z (orden de origen)</option><option value="PENZC">P, E, N, Z, Código</option><option value="PNEZC">P, N, E, Z, Código</option></select></div>
+      <div class="row"><label class="osb" style="min-height:40px"><input type="checkbox" id="ptRp">Incluir puntos de replanteo</label></div>
+      <div class="row"><button id="bPtTxt" class="on">Guardar TXT</button><button id="bPtCopy">Copiar</button></div>
+    </div>
+  </div>
+  <div class="row2">
     <div class="ic red"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13"/></svg></div>
     <div class="grow"><b>A AutoCAD / Civil 3D</b><small id="copyMsg">DXF R12: una capa por código, dibujo (polilíneas 3D cuando tienen cota), replanteo y OpenStreetMap.</small>
       <div class="row"><button id="bDxf" class="on">Guardar DXF</button><button id="bKml">Copiar KML (Google Earth)</button></div>
@@ -1918,6 +1926,23 @@ PERIMETRO	${plLen(e).toFixed(3)} m`;
       const z = okZ(r.Z) ? f3(r.Z) : "0.000", c = r.code || "RP", E = f3(r.E), N = f3(r.N);
       return f === "PCENZ" ? `${r.name},${c},${E},${N},${z}` : f === "PENZC" ? `${r.name},${E},${N},${z},${c}` : `${r.name},${N},${E},${z},${c}`;
     }).join("\r\n") + "\r\n";
+  }, ptList2 = function() {
+    const L = vis().map((p) => ({ name: p.name, E: p.E, N: p.N, Z: p.Z, code: p.code || "" }));
+    if ($("ptRp").checked) rps().forEach((r) => L.push({ name: r.name, E: r.E, N: r.N, Z: okZ(r.Z) ? +r.Z : NaN, code: r.code || "RP" }));
+    return L;
+  }, ptTxt2 = function(L) {
+    const f = $("ptFmt").value;
+    return L.map((p) => {
+      const z = okZ(p.Z) ? f3(p.Z) : "0.000", c = p.code, E = f3(p.E), N = f3(p.N);
+      return f === "PCENZ" ? `${p.name},${c},${E},${N},${z}` : f === "PENZC" ? `${p.name},${E},${N},${z},${c}` : `${p.name},${N},${E},${z},${c}`;
+    }).join("\r\n") + "\r\n";
+  }, ptNote2 = function(L) {
+    const seen2 = /* @__PURE__ */ new Set(), dup = /* @__PURE__ */ new Set();
+    L.forEach((p) => {
+      const k = String(p.name);
+      seen2.has(k) ? dup.add(k) : seen2.add(k);
+    });
+    return `${L.length} punto(s)` + (dup.size ? ` · ${dup.size} nombre(s) repetido(s): ${[...dup].slice(0, 4).join(", ")}${dup.size > 4 ? "…" : ""}` : "");
   }, showInfo2 = function() {
     fab2();
   }, cadSum2 = function() {
@@ -3346,6 +3371,7 @@ ${L.map(c).join("\n")}
     if (c.op) $("op").value = c.op;
     if (c.txH) $("txH").value = c.txH;
     if (c.rpFmt) $("rpFmt").value = c.rpFmt;
+    if (c.ptFmt) $("ptFmt").value = c.ptFmt;
     if (c.st) st = { a: c.st.a || "", b: c.st.b || "" };
     joined = new Set(c.joined || []);
     if ("names" in c) opts.names = c.names;
@@ -3772,7 +3798,7 @@ ${det ? `<h2 style="font-size:19px;margin:18px 0 0">Detalles</h2>${det}` : ""}
     } catch (e) {
     }
   };
-  var parse = parse2, utm2ll = utm2ll2, azim = azim2, dms = dms2, rumbo = rumbo2, track = track2, addLayer = addLayer2, rebuild = rebuild2, symbol = symbol2, shapeSvg = shapeSvg2, renderLayers = renderLayers2, renderCodes = renderCodes2, size = size2, fitTo = fitTo2, niceStep = niceStep2, allSegs = allSegs2, segSeg = segSeg2, segCirc = segCirc2, circCirc = circCirc2, footSeg = footSeg2, snapAt = snapAt2, glyph = glyph2, openOsnap = openOsnap2, osIcon = osIcon2, segDist = segDist2, hitEnt = hitEnt2, commit = commit2, undo = undo2, redo = redo2, after = after2, addEnt = addEnt2, nextRpName = nextRpName2, draw = draw2, status = status2, finishPath = finishPath2, setTool = setTool2, tap = tap2, arcPts = arcPts2, prims = prims2, xPrim = xPrim2, parOn = parOn2, ptAt = ptAt2, projPar = projPar2, bndPrims = bndPrims2, cutPars = cutPars2, slice = slice2, replaceEnt = replaceEnt2, doTrim = doTrim2, rayHits = rayHits2, doExtend = doExtend2, offLines = offLines2, sideOf = sideOf2, doOffset = doOffset2, cadMsg = cadMsg2, cadTap = cadTap2, cadStatus = cadStatus2, cadStatusClick = cadStatusClick2, fab = fab2, refreshSheet = refreshSheet2, closeSheet = closeSheet2, cuadro = cuadro2, cuadroTxt = cuadroTxt2, swatches = swatches2, openProps = openProps2, stakeRow = stakeRow2, stCandidates = stCandidates2, stPt = stPt2, renderRp = renderRp2, rpTxt = rpTxt2, showInfo = showInfo2, cadSum = cadSum2, analyze = analyze2, sheetPx = sheetPx2, setSheet = setSheet2, setTab = setTab2, openPanel = openPanel2, setView = setView2, zramp = zramp2, delaunay = delaunay2, v3data = v3data2, cam = cam2, render3d = render3d2, applyV3 = applyV32, v3hit = v3hit2, v3pick = v3pick2, v3msg = v3msg2, segInfo = segInfo2, v3card = v3card2, v3drawTools = v3drawTools2, ll2utm = ll2utm2, gms = gms2, geoSources = geoSources2, geoList = geoList2, dmsG = dmsG2, renderGeo = renderGeo2, drawGeoSel = drawGeoSel2, hull = hull2, drSources = drSources2, drThumb = drThumb2, drOffset = drOffset2, drReduce = drReduce2, drSetSrc = drSetSrc2, drPush = drPush2, drRender = drRender2, drKml = drKml2, drGo = drGo2, drTap = drTap2, drawDron = drawDron2, osmBBox = osmBBox2, osmClass = osmClass2, osmProg = osmProg2, osmMargin = osmMargin2, osmAreaInfo = osmAreaInfo2, osmStatus = osmStatus2, drawOSM = drawOSM2, gpsMsg = gpsMsg2, startCompass = startCompass2, gpsStart = gpsStart2, gpsStop = gpsStop2, gpsUI = gpsUI2, navTo = navTo2, heading = heading2, navUpdate = navUpdate2, drawGPS = drawGPS2, showMapTop = showMapTop2, dxf = dxf2, saveFile = saveFile2, setImg = setImg2, imgData = imgData2, saveImg = saveImg2, applyCfg = applyCfg2, applyImg = applyImg2, sessionState = sessionState2, save = save2, saveView = saveView2, applyState = applyState2, emptyState = emptyState2, packHTML = packHTML2, startNew = startNew2, projStatus = projStatus2, projSummary = projSummary2, lossList = lossList2, fileStateHTML = fileStateHTML2, riskDialog = riskDialog2, guarded = guarded2, openProj = openProj2, tipFor = tipFor2, askConfirm = askConfirm2, ptEditForm = ptEditForm2, ptApply = ptApply2, ptAction = ptAction2, clientSummary = clientSummary2, clientDetails = clientDetails2, staticClient = staticClient2, isClient = isClient2, clientSetup = clientSetup2, themePref = themePref2, isDark = isDark2, applyTheme = applyTheme2;
+  var parse = parse2, utm2ll = utm2ll2, azim = azim2, dms = dms2, rumbo = rumbo2, track = track2, addLayer = addLayer2, rebuild = rebuild2, symbol = symbol2, shapeSvg = shapeSvg2, renderLayers = renderLayers2, renderCodes = renderCodes2, size = size2, fitTo = fitTo2, niceStep = niceStep2, allSegs = allSegs2, segSeg = segSeg2, segCirc = segCirc2, circCirc = circCirc2, footSeg = footSeg2, snapAt = snapAt2, glyph = glyph2, openOsnap = openOsnap2, osIcon = osIcon2, segDist = segDist2, hitEnt = hitEnt2, commit = commit2, undo = undo2, redo = redo2, after = after2, addEnt = addEnt2, nextRpName = nextRpName2, draw = draw2, status = status2, finishPath = finishPath2, setTool = setTool2, tap = tap2, arcPts = arcPts2, prims = prims2, xPrim = xPrim2, parOn = parOn2, ptAt = ptAt2, projPar = projPar2, bndPrims = bndPrims2, cutPars = cutPars2, slice = slice2, replaceEnt = replaceEnt2, doTrim = doTrim2, rayHits = rayHits2, doExtend = doExtend2, offLines = offLines2, sideOf = sideOf2, doOffset = doOffset2, cadMsg = cadMsg2, cadTap = cadTap2, cadStatus = cadStatus2, cadStatusClick = cadStatusClick2, fab = fab2, refreshSheet = refreshSheet2, closeSheet = closeSheet2, cuadro = cuadro2, cuadroTxt = cuadroTxt2, swatches = swatches2, openProps = openProps2, stakeRow = stakeRow2, stCandidates = stCandidates2, stPt = stPt2, renderRp = renderRp2, rpTxt = rpTxt2, ptList = ptList2, ptTxt = ptTxt2, ptNote = ptNote2, showInfo = showInfo2, cadSum = cadSum2, analyze = analyze2, sheetPx = sheetPx2, setSheet = setSheet2, setTab = setTab2, openPanel = openPanel2, setView = setView2, zramp = zramp2, delaunay = delaunay2, v3data = v3data2, cam = cam2, render3d = render3d2, applyV3 = applyV32, v3hit = v3hit2, v3pick = v3pick2, v3msg = v3msg2, segInfo = segInfo2, v3card = v3card2, v3drawTools = v3drawTools2, ll2utm = ll2utm2, gms = gms2, geoSources = geoSources2, geoList = geoList2, dmsG = dmsG2, renderGeo = renderGeo2, drawGeoSel = drawGeoSel2, hull = hull2, drSources = drSources2, drThumb = drThumb2, drOffset = drOffset2, drReduce = drReduce2, drSetSrc = drSetSrc2, drPush = drPush2, drRender = drRender2, drKml = drKml2, drGo = drGo2, drTap = drTap2, drawDron = drawDron2, osmBBox = osmBBox2, osmClass = osmClass2, osmProg = osmProg2, osmMargin = osmMargin2, osmAreaInfo = osmAreaInfo2, osmStatus = osmStatus2, drawOSM = drawOSM2, gpsMsg = gpsMsg2, startCompass = startCompass2, gpsStart = gpsStart2, gpsStop = gpsStop2, gpsUI = gpsUI2, navTo = navTo2, heading = heading2, navUpdate = navUpdate2, drawGPS = drawGPS2, showMapTop = showMapTop2, dxf = dxf2, saveFile = saveFile2, setImg = setImg2, imgData = imgData2, saveImg = saveImg2, applyCfg = applyCfg2, applyImg = applyImg2, sessionState = sessionState2, save = save2, saveView = saveView2, applyState = applyState2, emptyState = emptyState2, packHTML = packHTML2, startNew = startNew2, projStatus = projStatus2, projSummary = projSummary2, lossList = lossList2, fileStateHTML = fileStateHTML2, riskDialog = riskDialog2, guarded = guarded2, openProj = openProj2, tipFor = tipFor2, askConfirm = askConfirm2, ptEditForm = ptEditForm2, ptApply = ptApply2, ptAction = ptAction2, clientSummary = clientSummary2, clientDetails = clientDetails2, staticClient = staticClient2, isClient = isClient2, clientSetup = clientSetup2, themePref = themePref2, isDark = isDark2, applyTheme = applyTheme2;
   const $ = (i) => document.getElementById(i);
   const cv = $("cv"), ctx = cv.getContext("2d"), box = $("box");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -4221,6 +4247,33 @@ ${det ? `<h2 style="font-size:19px;margin:18px 0 0">Detalles</h2>${det}` : ""}
     }
   };
   $("rpFmt").onchange = save2;
+  $("bPtTxt").onclick = () => {
+    const L = ptList2();
+    if (!L.length) {
+      $("ptMsg").textContent = "No hay puntos visibles para exportar.";
+      return;
+    }
+    const base = proj.name || layers[0] && layers[0].name.replace(/\.[^.]+$/, "") || "levantamiento", nm = base.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") || "levantamiento";
+    const fn = `${nm}_puntos.txt`;
+    saveFile2(fn, ptTxt2(L), "text/plain", $("ptMsg"));
+    setTimeout(() => {
+      $("ptMsg").textContent = `Listo: ${fn} · ${ptNote2(L)}.`;
+    }, 80);
+  };
+  $("bPtCopy").onclick = async () => {
+    const L = ptList2();
+    if (!L.length) {
+      $("ptMsg").textContent = "No hay puntos visibles para exportar.";
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(ptTxt2(L));
+      $("ptMsg").textContent = "Copiado: " + ptNote2(L) + ".";
+    } catch (e) {
+      $("ptMsg").textContent = "No se pudo copiar.";
+    }
+  };
+  $("ptFmt").onchange = save2;
   let alerts = [];
   $("checks").onclick = (e) => {
     const b = e.target.closest("[data-al]");
@@ -5022,7 +5075,7 @@ ${det ? `<h2 style="font-size:19px;margin:18px 0 0">Detalles</h2>${det}` : ""}
     } catch (e) {
     }
   };
-  const cfg = () => ({ tab: ptab, v3: v3cfg(), os, polar, ortho, snap, order: $("order").value, zone: $("zone").value, op: $("op").value, joined: [...joined], names: opts.names, codes: opts.codes, txH: $("txH").value, st, rpFmt: $("rpFmt").value });
+  const cfg = () => ({ tab: ptab, v3: v3cfg(), os, polar, ortho, snap, order: $("order").value, zone: $("zone").value, op: $("op").value, joined: [...joined], names: opts.names, codes: opts.codes, txH: $("txH").value, st, rpFmt: $("rpFmt").value, ptFmt: $("ptFmt").value });
   $("bKml").onclick = async () => {
     const z = +$("zone").value, ll = (q) => {
       const [la, lo] = utm2ll2(q.E, q.N, z);
