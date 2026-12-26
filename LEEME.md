@@ -10,7 +10,7 @@ Esta carpeta es el visor como aplicación web instalable. Funciona en Android, i
 4. Ve a **Settings → Pages**. En *Branch* elige `main` y la carpeta `/ (root)`, y guarda.
 5. En uno o dos minutos la app queda en `https://TU-USUARIO.github.io/visor-utm/`.
 
-Para actualizarla después, sube el `index.html` nuevo encima del anterior. Si cambias `sw.js`, sube también el número de `VERSION` dentro del archivo.
+Para actualizarla después, sube los archivos nuevos encima de los anteriores y **aumenta siempre el número `N` al inicio de `sw.js`**. Sin ese cambio, los equipos que ya tienen la app no reciben la versión nueva. Con él, aparece el aviso «Hay una versión nueva» con el botón **Actualizar**; también se puede buscar en **Menú → Versión**.
 
 ## Instalarla
 
