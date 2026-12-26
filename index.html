@@ -1544,10 +1544,15 @@ dynMd=()=>tool==="ci"&&ciC?dyn.cir:dynBase()?"pol":"abs",
 /* undefined = vacío, NaN = mal escrito. La coma sola se rechaza: 1,250 podría ser 1.25 o 1250. */
 dynNum=t=>{t=t.trim().replace(/−/g,"-");if(!t)return;return/^[-+]?\d{1,3}(,\d{3})+\.\d+$/.test(t)?+t.replace(/,/g,""):/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN},
 /* 45.5 · 45-30-15 · 45 30 15 · 45°30'15" · N45-30-15E */
-dynAng=(t,cu)=>{t=t.trim().toUpperCase();if(!t)return;const m=/^([NS])?\s*(\d+(?:\.\d+)?)(?:\s*[°\-\s:]\s*(\d+(?:\.\d+)?)(?:\s*['′’\-\s:]\s*(\d+(?:\.\d+)?))?)?\s*[°'′’"″”]*\s*([EOW])?$/.exec(t);if(!m||!!m[1]!==!!m[5])return NaN;
+dynAng=(t,cu)=>{t=t.trim().toUpperCase().replace(/^(\d+)\.(\d+)\.(\d+(?:\.\d+)?)$/,"$1-$2-$3");if(!t)return;const m=/^([NS])?\s*(\d+(?:\.\d+)?)(?:\s*[°\-\s:]\s*(\d+(?:\.\d+)?)(?:\s*['′’\-\s:]\s*(\d+(?:\.\d+)?))?)?\s*[°'′’"″”]*\s*([EOW])?$/.exec(t);if(!m||!!m[1]!==!!m[5])return NaN;
 const g=+m[2],mi=+(m[3]||0),se=+(m[4]||0);if(mi>=60||se>=60||m[3]&&m[2].includes(".")||m[4]&&m[3].includes("."))return NaN;const a=g+mi/60+se/3600,q=m[1]?m[1]+(m[5]==="E"?"E":"O"):cu;if(!q)return a<=360?a%360:NaN;return a>90?NaN:q==="NE"?a:q==="SE"?180-a:q==="SO"?180+a:(360-a)%360},
 /* Lee los campos: {k, a, b}. También acepta en el primer campo «E,N», «@ΔE,ΔN» y «distancia<azimut». */
-dynLee=()=>{const A=$("dynA").value,B2=$("dynB").value,k=dynMd(),b=dynBase(),n="([-+]?[\\d.]+)";let m;if(k!=="rad"&&k!=="dia"){if((m=new RegExp(`^\\s*(@?)\\s*${n}\\s*[,;]\\s*${n}\\s*$`).exec(A))&&(m[1]||k==="abs"&&!/^\s*[-+]?\d{1,3},\d{3}\s*$/.test(A)))return m[1]&&!b?{k,a:NaN}:{k:m[1]?"dif":"abs",a:dynNum(m[2]),b:dynNum(m[3])};if(b&&(m=/^\s*@?\s*([\d.]+)\s*<\s*(.+)$/.exec(A)))return{k:"pol",a:dynNum(m[1]),b:dynAng(m[2])}}
+/* Al tocar una celda, su medida pasa a ser texto seleccionado que se puede corregir. Mientras nadie escriba (data-auto), sigue siendo la de la guía. */
+dynTx=i=>i.dataset.auto?"":i.value,
+dynCor=z=>{const[g,m,q]=dms2(z).match(/[\d.]+/g);return+m||+q?`${g}-${m}-${q.replace(/\.0$/,"")}`:g},
+dynLlena=i=>{if(dynTx(i)||!dynVe()||!hover)return;const b=dynBase(),k=dynMd(),n=x=>String(+x.toFixed(3)),a=i.id==="dynA",t=k==="abs"?n(a?hover.E:hover.N):!b||dist(b,hover)<1e-9?"":a?n(dist(b,hover)*(k==="dia"?2:1)):dynCor(azim2(b,hover));if(t&&i.value!==t){i.dataset.auto="1",i.value=t,i.select()}},
+dynLimpia=()=>[$("dynA"),$("dynB")].forEach(i=>{i.value="",delete i.dataset.auto}),
+dynLee=()=>{const A=dynTx($("dynA")),B2=dynTx($("dynB")),k=dynMd(),b=dynBase(),n="([-+]?[\\d.]+)";let m;if(k!=="rad"&&k!=="dia"){if((m=new RegExp(`^\\s*(@?)\\s*${n}\\s*[,;]\\s*${n}\\s*$`).exec(A))&&(m[1]||k==="abs"&&!/^\s*[-+]?\d{1,3},\d{3}\s*$/.test(A)))return m[1]&&!b?{k,a:NaN}:{k:m[1]?"dif":"abs",a:dynNum(m[2]),b:dynNum(m[3])};if(b&&(m=/^\s*@?\s*([\d.]+)\s*<\s*(.+)$/.exec(A)))return{k:"pol",a:dynNum(m[1]),b:dynAng(m[2])}}
 const a=dynNum(A);if(k==="rad"||k==="dia")return{k,a:a>0||a===void 0?a:NaN};if(k==="pol")return{k,a:a>0||a===void 0?a:NaN,b:dynAng(B2)};return{k,a,b:dynNum(B2)}},
 dynMal=()=>{if(!dynVe())return!1;const v=dynLee();return Number.isNaN(v.a)||Number.isNaN(v.b)},
 dynDe=(b,d,az)=>({E:b.E+d*Math.sin(az*Math.PI/180),N:b.N+d*Math.cos(az*Math.PI/180),Z:NaN,k:"dyn"}),
@@ -1561,18 +1566,18 @@ dynDir=()=>{const b=dynBase();dyn.dir=b&&toS(b.E,b.N)[0]>visArea().right-115?270
 dynPinta=()=>{const ve=dynVe();dyn.on&&DYN_T.includes(tool)&&$("toast").textContent.startsWith("Elige una herramienta de dibujo")&&($("toast").hidden=!0);document.body.classList.toggle("dynon",ve),$("bDyn").classList.toggle("on",dyn.on),$("bDyn").setAttribute("aria-pressed",dyn.on);if(!ve){dyn.sig="",$("dynLA").hidden=$("dynLB").hidden=!0,hover&&hover.gh&&(hover=null);return}
 const k=dynMd(),ci=k==="rad"||k==="dia",ab=k==="abs",sig=[tool,draft.length,ciC?1:0,meas.length,ents.length].join(),I=$("dynI");
 ponH(I,ci?`<b>${k==="rad"?"R":"Ø"}</b>`:ab?"<b>E</b>":DYN_I.dist),ponH($("dynLB").firstElementChild,ab?"<b>N</b>":DYN_I.ang),I.disabled=!ci,I.setAttribute("aria-label",ci?`${k==="rad"?"Radio":"Diámetro"}. Toca para cambiar`:ab?"Este":"Distancia"),$("dynLA").querySelector("span").textContent=ab?"":"m";
-$("dynA").setAttribute("aria-label",k==="rad"?"Radio en metros":k==="dia"?"Diámetro en metros":ab?"Este":"Distancia en metros"),$("dynB").setAttribute("aria-label",ab?"Norte":"Ángulo: azimut o rumbo"),$("dynB").inputMode=ab?"decimal":"text";
-if(sig!==dyn.sig)dyn.sig=sig,dynDir(),$("dynA").value=$("dynB").value="";
+$("dynA").setAttribute("aria-label",k==="rad"?"Radio en metros":k==="dia"?"Diámetro en metros":ab?"Este":"Distancia en metros"),$("dynB").setAttribute("aria-label",ab?"Norte":"Ángulo: azimut o rumbo"),$("dynB").inputMode=!ab&&dyn.let?"text":"decimal";
+if(sig!==dyn.sig)dyn.sig=sig,dynDir(),dynLimpia();
 const v=dynLee(),mA=Number.isNaN(v.a),mB=Number.isNaN(v.b);$("dynA").setAttribute("aria-invalid",mA),$("dynB").setAttribute("aria-invalid",mB),$("dynLA").classList.toggle("mal",mA),$("dynLB").classList.toggle("mal",mB)},
 /* Explica qué falta o qué está mal al intentar poner el punto. */
 dynDi=()=>{const v=dynLee(),ab=dynMd()==="abs";gpsMsg2(Number.isNaN(v.a)?"Revisa el número. Usa punto para los decimales.":Number.isNaN(v.b)?ab?"Revisa el Norte. Usa punto para los decimales.":"Revisa el ángulo. Ejemplos: 45-30-15, 45.5 o N45-30-15E.":v.a==null&&v.b==null?"Escribe el dato o toca el plano.":ab?"Escribe Este y Norte.":"Escribe también la distancia.")},
 /* Los campos vacíos muestran lo que marca el cursor. */
 dynVivo=()=>{if(!dynVe())return;const b=dynBase(),q=hover,k=dynMd(),A=$("dynA"),B2=$("dynB");let a="",c="";if(q&&(!b||dist(b,q)>1e-9)){const d=b?dist(b,q):0,z=b?azim2(b,q):0;[a,c]=k==="abs"?[q.E.toFixed(3),q.N.toFixed(3)]:k==="dia"?[(2*d).toFixed(3),""]:[d.toFixed(3),dms2(z)]}
-A.placeholder=a,B2.placeholder=c},
+A.placeholder=a,B2.placeholder=c;const f=document.activeElement;(f===A||f===B2)&&f.dataset.auto&&dynLlena(f)},
 /* Zona libre del plano, entre las barras. */
 dynReg=()=>{const a=visArea(),D=$("status"),y=(D.offsetHeight?D:$("dock")).getBoundingClientRect().top;return{l:a.left+(wide()?0:-6),r:document.body.classList.contains("tecl")&&innerHeight<=640?W()-8:a.right,top:a.top-6,bot:Math.max(a.top+60,y-cv.getBoundingClientRect().top-8)}},
 /* Extremo que se está moviendo. Con ratón es el cursor; en pantalla táctil, una guía que sigue lo que se escribe. */
-dynGuia=()=>{const b=dynBase();if(b)return{...dynDe(b,110/view.s,dyn.dir||90),k:"gh"};const g=dynReg(),[E,N]=toW((g.l+g.r)/2,(g.top+g.bot)/2);return{E,N,Z:NaN,k:"gh"}},
+dynGuia=()=>{const b=dynBase();if(b){const v=dynLee();return{...dynDe(b,niceStep2(100/view.s),v.k==="pol"&&v.b!=null&&!Number.isNaN(v.b)?v.b:dyn.dir||90),k:"gh"}};const g=dynReg(),[E,N]=toW((g.l+g.r)/2,(g.top+g.bot)/2);return{E,N,Z:NaN,k:"gh"}},
 dynRef=()=>{if(!dynVe()){hover&&hover.gh&&(hover=null);return}const q=dynAj(dyn.raw||dynGuia());hover=dyn.raw?q:{...q,gh:1}},
 dynDib=()=>{const A=$("dynLA"),B2=$("dynLB");if(!dynVe()||!hover){A.hidden=B2.hidden=!0;return}dynVivo();
 const b=dynBase(),k=dynMd(),ci=k==="rad"||k==="dia",q=hover,g=dynReg(),[x1,y1]=toS(q.E,q.N),iA=$("dynA"),iB=$("dynB"),fino=matchMedia("(hover:hover) and (pointer:fine)").matches,h=fino?36:44,{acc,ink}=tema(),f=document.activeElement;
@@ -1591,19 +1596,22 @@ B2.classList.toggle("act",f===iB),A.classList.toggle("act",f!==iB)},
 dynCambia=()=>{dynPinta(),reqHov()},
 /* Mantiene a la vista el punto de partida, por ejemplo al abrir el teclado. */
 dynVer=()=>{const b=dynVe()&&dynBase();if(!b)return;const g=dynReg(),[x,y]=toS(b.E,b.N);if(x<g.l+20||x>g.r-20||y<g.top+70||y>g.bot-50)view.cx=b.E+((W()/2)-(g.l+(g.r-g.l)*(dyn.dir===270?.7:.3)))/view.s,view.cy=b.N+((g.top+g.bot)/2+20-H()/2)/view.s;draw2()},
-dynOk=()=>{if(!dynVe())return;if(propP){gpsMsg2("Acepta o cancela los cambios.");return}if(dynMal()){dynPinta(),dynDi();return}const v=dynLee(),b=dynBase(),foco=document.activeElement&&document.activeElement.closest(".dynf input");
-if(v.a==null&&v.b==null){if(tool==="pl"||tool==="pg"){const n=draft.length;if(n>=(tool==="pg"?3:2)){finishPath2(!1),status2();return}}else if(tool==="ln"&&draft.length){draft=[],hover=null,status2();return}dynDi();return}
-if(v.k==="rad"||v.k==="dia"){addEnt2({t:"ci",E:ciC.E,N:ciC.N,r:v.k==="dia"?v.a/2:v.a}),ciC=null,hover=null,status2()}
-else{let p=dynPt(v);if(!p&&(dyn.raw||b&&v.a!=null))p=dynAj(dyn.raw||dynGuia());if(!p){dynDi();return}
+dynOk=ev=>{if(!dynVe())return;if(propP){gpsMsg2("Acepta o cancela los cambios.");return}if(dynMal()){dynPinta(),dynDi();return}const v=dynLee(),b=dynBase(),foco=document.activeElement&&document.activeElement.closest(".dynf input");
+/* La palomita, y el Enter del teclado del teléfono, ponen lo que se ve en las celdas. */
+const ver=!!ev||matchMedia("(pointer:coarse)").matches&&!dyn.raw,mira=dyn.raw||dynGuia();if(!ver&&v.a==null&&v.b==null){if(tool==="pl"||tool==="pg"){const n=draft.length;if(n>=(tool==="pg"?3:2)){finishPath2(!1),status2();return}}else if(tool==="ln"&&draft.length){draft=[],hover=null,status2();return}dynDi();return}
+if(v.k==="rad"||v.k==="dia"){const R=v.a==null?dist(ciC,mira):v.k==="dia"?v.a/2:v.a;if(!(R>1e-6)){dynDi();return}addEnt2({t:"ci",E:ciC.E,N:ciC.N,r:R}),ciC=null,hover=null,status2()}
+else{let p=dynPt(v);if(!p&&(ver||dyn.raw||b&&v.a!=null))p=dynAj(mira);if(!p){dynDi();return}
 if(b&&dist(b,p)<1e-6){gpsMsg2("El punto queda en el mismo lugar que el anterior.");return}
 dyn.fz=p;try{tapH2(...toS(p.E,p.N))}finally{dyn.fz=null}hover=null;const[x,y]=toS(p.E,p.N),g=dynReg();(x<g.l+10||x>g.r-10||y<g.top+10||y>g.bot-10)&&(view.cx=p.E,view.cy=p.N+((g.top+g.bot)/2-H()/2)/view.s),dynDir(),dynVer(),saveView2()}
-foco&&dynVe()&&$("dynA").focus({preventScroll:!0})},
+if(foco&&dynVe()){const i=$("dynA");draw2(),i.focus({preventScroll:!0}),dynLlena(i)}},
 dynOn=v=>{dyn.on=v,dyn.sig="",hover&&hover.k==="dyn"&&(hover=null),status2(),v&&!DYN_T.includes(tool)&&gpsMsg2("Elige una herramienta de dibujo para escribir sus datos.")},
 /* En PC basta con empezar a escribir: el número entra en el primer campo. */
 dynTecla=e=>{if(dynVe()&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[\d.@+-]$/.test(e.key)&&$("sheet").hidden)$("dynA").focus({preventScroll:!0})};
-const dynTec=e=>{if(e.key==="Tab"&&!$("dynLB").hidden){e.preventDefault(),(e.target.id==="dynA"?$("dynB"):$("dynA")).focus({preventScroll:!0});return}if(e.key==="Enter")e.preventDefault(),dynOk();else if(e.key==="Escape"){e.preventDefault();if($("dynA").value||$("dynB").value)$("dynA").value=$("dynB").value="",dynCambia();else e.target.blur(),draft=[],meas=[],ciC=null,hover=null,status2()}};
-$("bDyn").onclick=()=>dynOn(!dyn.on);$("dynI").onclick=()=>{dyn.cir=dyn.cir==="rad"?"dia":"rad",$("dynA").value="",dynCambia(),$("dynA").focus({preventScroll:!0})};document.querySelectorAll(".dynf button").forEach(x=>{x.addEventListener("pointerdown",e=>e.preventDefault()),x.classList.contains("dynk")&&(x.onclick=dynOk)}),document.querySelectorAll(".dynf").forEach(x=>x.addEventListener("click",e=>{e.target.closest("button")||x.querySelector("input").focus({preventScroll:!0})}));
-[$("dynA"),$("dynB")].forEach(x=>{x.addEventListener("input",dynCambia),x.addEventListener("keydown",dynTec),x.addEventListener("focus",()=>{matchMedia("(pointer:coarse)").matches&&document.body.classList.add("tecl"),reqHov(),setTimeout(dynVer,350)}),x.addEventListener("blur",()=>setTimeout(()=>{document.activeElement&&document.activeElement.closest(".dynf")||(document.body.classList.remove("tecl"),reqHov())},120))}),addEventListener("resize",()=>setTimeout(()=>{document.activeElement&&document.activeElement.closest(".dynf")&&dynVer()},120)),cv.addEventListener("pointerdown",e=>{e.pointerType!=="mouse"&&(dyn.raw=null)});
+const dynTec=e=>{if(e.key==="Tab"&&!$("dynLB").hidden){e.preventDefault(),(e.target.id==="dynA"?$("dynB"):$("dynA")).focus({preventScroll:!0});return}if(e.key==="Enter")e.preventDefault(),dynOk();else if(e.key==="Escape"){e.preventDefault();if(dynTx($("dynA"))||dynTx($("dynB")))dynLimpia(),dynCambia();else e.target.blur(),draft=[],meas=[],ciC=null,hover=null,status2()}};
+$("bDyn").onclick=()=>dynOn(!dyn.on);$("dynI").onclick=()=>{dyn.cir=dyn.cir==="rad"?"dia":"rad",dynLimpia(),dynCambia(),draw2(),$("dynA").focus({preventScroll:!0}),dynLlena($("dynA"))};
+/* Tocar el ícono del ángulo cambia entre teclado de números y teclado completo, para escribir rumbos. */
+$("dynLB").firstElementChild.addEventListener("click",()=>{if(dynMd()==="abs")return;const i=$("dynB");dyn.let=!dyn.let,i.blur(),dynPinta(),setTimeout(()=>i.focus({preventScroll:!0}),60),gpsMsg2(dyn.let?"Teclado completo: escribe el rumbo así, N45-30-15E.":"Teclado de números: 45-30-15, 45.30.15 o 45.5.")});document.querySelectorAll(".dynf button").forEach(x=>{x.addEventListener("pointerdown",e=>e.preventDefault()),x.classList.contains("dynk")&&(x.onclick=dynOk)}),document.querySelectorAll(".dynf").forEach(x=>x.addEventListener("click",e=>{e.target.closest("button")||x.querySelector("input").focus({preventScroll:!0})}));
+[$("dynA"),$("dynB")].forEach(x=>{x.addEventListener("input",()=>{delete x.dataset.auto,dynCambia()}),x.addEventListener("keydown",dynTec),x.addEventListener("focus",()=>{matchMedia("(pointer:coarse)").matches&&document.body.classList.add("tecl"),dynLlena(x),setTimeout(()=>{document.activeElement===x&&x.dataset.auto&&x.select()},60),reqHov(),setTimeout(dynVer,350)}),x.addEventListener("blur",()=>{x.dataset.auto&&(x.value="",delete x.dataset.auto)}),x.addEventListener("blur",()=>setTimeout(()=>{document.activeElement&&document.activeElement.closest(".dynf")||(document.body.classList.remove("tecl"),reqHov())},120))}),addEventListener("resize",()=>setTimeout(()=>{document.activeElement&&document.activeElement.closest(".dynf")&&dynVer()},120)),cv.addEventListener("pointerdown",e=>{e.pointerType!=="mouse"&&(dyn.raw=null)});
 dynPinta();
 /* Medir punto: promedia muchas lecturas del GPS con el teléfono quieto. Descarta las malas y da más peso a las mejores.
    El promedio quita el temblor, no el error común a todas las lecturas: por eso el ± que se guarda es el que declara el teléfono, sin reducirlo. */
