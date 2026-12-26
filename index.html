@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22115%22 fill=%22%2311161d%22/%3E%3Cpath d=%22M118 129L331 47L327 181L255 253L189 193Z%22 fill=%22%23ffb000%22/%3E%3Cpath d=%22M118 129L189 193L150 307L45 342Z%22 fill=%22%23ff6a00%22/%3E%3Cpath d=%22M45 342L150 307L222 285L239 366L256 465Z%22 fill=%22%23ff5400%22/%3E%3Cpath d=%22M189 193L255 253L222 285L150 307Z%22 fill=%22%23ffc546%22/%3E%3Cpath d=%22M331 47L467 173L327 181Z%22 fill=%22%2300cfff%22/%3E%3Cpath d=%22M327 181L255 253L222 285L239 366L327 318L371 220Z%22 fill=%22%2300cfff%22/%3E%3Cpath d=%22M467 173L327 181L371 220L327 318L239 366L256 465L398 381Z%22 fill=%22%230094ff%22/%3E%3Cpath d=%22M327 318L398 381Z%22 stroke=%22%23fff%22 stroke-width=%2224%22/%3E%3Ccircle cx=%22327%22 cy=%22318%22 r=%2230%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22398%22 cy=%22381%22 r=%2226%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22331%22 cy=%2247%22 r=%2220%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22467%22 cy=%22173%22 r=%2220%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22256%22 cy=%22465%22 r=%2220%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2245%22 cy=%22342%22 r=%2220%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22118%22 cy=%22129%22 r=%2220%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22115%22 fill=%22%23335577%22/%3E%3Cg stroke=%22%23fff%22 stroke-linejoin=%22round%22 stroke-width=%2220%22%3E%3Cpath d=%22M331 47L467 173L398 381L256 465L45 342L118 129Z%22 fill=%22%237b91a9%22/%3E%3Cpath d=%22M295 151L189 193L150 307L239 366L327 318L371 220Z%22 fill=%22%23a3b3c5%22/%3E%3Cpath d=%22M327 318L398 381%22 stroke-width=%2226%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22%3E%3Ccircle cx=%22331%22 cy=%2247%22 r=%2224%22/%3E%3Ccircle cx=%22467%22 cy=%22173%22 r=%2224%22/%3E%3Ccircle cx=%22398%22 cy=%22381%22 r=%2224%22/%3E%3Ccircle cx=%22256%22 cy=%22465%22 r=%2224%22/%3E%3Ccircle cx=%2245%22 cy=%22342%22 r=%2224%22/%3E%3Ccircle cx=%22118%22 cy=%22129%22 r=%2224%22/%3E%3Ccircle cx=%22327%22 cy=%22318%22 r=%2230%22/%3E%3C/g%3E%3C/svg%3E">
 <title>UTM Total</title>
 <meta name="claude:search" content="Visor en el teléfono para revisar un levantamiento topográfico: se carga el TXT de puntos exportado por una estación total (nombre, este, norte, cota, código) y se dibujan en UTM con zoom, nombres, líneas por código y medición de distancias y azimuts. Admite una imagen de fondo georreferenciada con archivo de mundo o esquinas, y revisa duplicados y puntos fuera de rango. Parecido a un visor CAD o GIS de campo.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="UTM Total">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="icons/tin-apple-touch.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/tin-192.png">
+<link rel="apple-touch-icon" href="icons/azul-apple-touch.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/azul-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#18261f);--ink:light-dark(#0b0b10,#eef5f1);--mut:light-dark(#5a6470,#a9bdb2);--line:light-dark(#d9e3dd,#3a5547);--acc:#00a862;--mist:light-dark(#eafaf2,#22382c);--warn:light-dark(#b54708,#fdb022);--map:light-dark(#f7faf8,#0a120e);--edge:light-dark(transparent,#4b6b5a)}
