@@ -473,7 +473,8 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
   </div>
   <div class="row2">
     <div class="ic teal"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
-    <div class="grow"><b>Para el cliente (solo ver)</b><small>Un HTML sencillo con el área y las medidas de cada lindero. No lleva puntos, códigos ni coordenadas UTM.</small>
+    <div class="grow"><button type="button" id="clTg" class="cltg" aria-expanded="false" aria-controls="clBody"><span><b>Para el cliente (solo ver)</b><small>Un HTML sencillo con el área y las medidas de cada lindero. No lleva puntos, códigos ni coordenadas UTM.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div id="clBody" hidden>
       <div class="cli">
         <label for="clPol">Polígono del lindero</label><select id="clPol"></select>
         <span id="clStL">Estado</span><div class="seg" id="clSt" role="radiogroup" aria-labelledby="clStL"><button role="radio" data-st="pre" class="on" aria-checked="true">Preliminar</button><button role="radio" data-st="ok" aria-checked="false">Aprobado</button></div>
@@ -486,6 +487,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:
       </div>
       <details id="clColBox"><summary>Colindantes (opcional)</summary><div class="cli" id="clCol"></div></details>
       <div class="row"><button id="bClient" class="on">Crear vista del cliente</button></div><small id="clientMsg" class="mut" aria-live="polite"></small>
+      </div>
     </div>
   </div>
   <div class="row2">
@@ -714,7 +716,7 @@ let clEst="pre";const clPols=()=>ents.filter(e=>isPath(e)&&isClosed(e)&&e.v.leng
 clFill=()=>{const L=clPols(),old=$("clPol").value,q=$("clPol");q.innerHTML=L.length?L.map((e,i)=>`<option value="${esc(String(e.id))}">${esc(e.nm||"Polígono "+(i+1))} · ${plArea(e).toFixed(2)} m²</option>`).join(""):'<option value="">No hay polígonos cerrados</option>',q.disabled=!L.length,L.some(e=>String(e.id)===old)&&(q.value=old);
 const m=LS.get("visor-utm.cliente")||{};$("apName").value||($("apName").value=typeof m.by==="string"?m.by:""),$("clWa").value||($("clWa").value=typeof m.wa==="string"?m.wa:""),$("clCu").value||($("clCu").value=m.cu>0?m.cu:""),$("clTit").placeholder=proj.name||"Por ejemplo: Terreno de la familia Pérez",clCols()},
 clCols=()=>{const e=clSel(),n=e?e.v.length:0;$("clColBox").hidden=!n,$("clCol").innerHTML=n?e.v.map((v,k)=>`<label for="clC${k}">Lindero ${k+1} al ${(k+1)%n+1} · ${dist(v,e.v[(k+1)%n]).toFixed(2)} m</label><input id="clC${k}" type="text" data-ck="${k}" value="${esc(e.col&&e.col[k]||"")}" placeholder="Nombre del colindante, calle o camino">`).join(""):""};
-$("clPol").onchange=clCols,$("clCol").addEventListener("input",ev=>{const e=clSel(),k=ev.target.dataset.ck;if(!e||k==null)return;Array.isArray(e.col)||(e.col=[]),e.col[+k]=ev.target.value,save2()}),
+$("clTg").onclick=()=>{const b=$("clBody"),on=b.hidden;b.hidden=!on,$("clTg").setAttribute("aria-expanded",on),on&&(clFill(),$("clTg").scrollIntoView({block:"start",behavior:"smooth"}))},$("clPol").onchange=clCols,$("clCol").addEventListener("input",ev=>{const e=clSel(),k=ev.target.dataset.ck;if(!e||k==null)return;Array.isArray(e.col)||(e.col=[]),e.col[+k]=ev.target.value,save2()}),
 $("clSt").onclick=ev=>{const b=ev.target.closest("[data-st]");b&&(clEst=b.dataset.st,$("clSt").querySelectorAll("[data-st]").forEach(x=>{const on=x===b;x.classList.toggle("on",on),x.setAttribute("aria-checked",on)}))};
 {const op=openPanel2;openPanel2=function(t,x){op(t,x),t==="exportar"&&clFill()}}
 const clNum=(x,d=2)=>x.toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g,(m,a,i,t)=>{const p=t.indexOf(".");return p<0||i<p?",":""}),
@@ -1173,6 +1175,8 @@ body.cmp .tools.open #tMore{background:var(--pc)!important;color:var(--onpc)}
 .pickq{flex:1 1 120px;min-width:0;max-width:150px}
 .toast{width:max-content;max-width:min(92vw,420px)}
 #navbox .nvrow button{color:inherit;border-color:currentColor}
+.cltg{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:0!important;border:0!important;background:transparent!important;color:var(--ink);border-radius:12px!important;font-weight:400;min-height:48px;scroll-margin-top:16px}.cltg span{flex:1}.cltg svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.cltg[aria-expanded=true] svg{transform:rotate(180deg)}
+.row2:has(#clBody:not([hidden])){align-items:flex-start}
 .cli{display:grid;gap:6px;margin-top:10px}.cli>label:not(.osb),.cli>span{font-size:14px;color:var(--mut);margin-top:6px}.cli input:not([type=checkbox]),.cli select{width:100%;min-height:48px;border:1px solid var(--out);border-radius:14px;padding:0 14px;background:transparent;color:var(--ink)}
 /* «Agregar» va arriba en todos los teléfonos: así el panel nunca lo empuja sobre otros botones */
 @media not all and (min-width:900px){@media not all and (min-width:640px) and (orientation:landscape){
