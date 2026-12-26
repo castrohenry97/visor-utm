@@ -280,6 +280,9 @@ body.client [data-tab="dibujo"],body.client [data-tab="replanteo"],body.client #
   --err:#f2b8b5;--errc:#5c1a15;--warn:#ffb870;--warnc:#4a2a00;--okc:#0f5223;--okk:#c4eed0;
   --map:#151619;--edge:rgba(255,255,255,.08);--sh:0 1px 3px rgba(0,0,0,.6),0 4px 14px rgba(0,0,0,.45);--shs:0 -4px 24px rgba(0,0,0,.55);
 }
+/* En modo oscuro, todos los botones usan el mismo azul del modo claro. El azul pálido queda solo para líneas y textos sobre fondo oscuro. */
+:root.dk :is(button,.file,.navbox,.fab,.fabplus){--acc:#0b57d0;--onacc:#fff;--pc:#0b57d0;--onpc:#fff}
+:root.dk .drth{--acc:#a8c7fa}:root.dk button.on small{color:inherit}:root.dk button:focus-visible{outline-color:#a8c7fa}
 :root.dk{color-scheme:dark}:root:not(.dk){color-scheme:light}
 body{font-family:"Google Sans Flex","Google Sans",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);letter-spacing:.005em}
 h1,h2,h3,.h3{font-family:inherit;letter-spacing:-.01em}
@@ -353,7 +356,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .nvtx b{font-size:20px}
 .nvnorth i{background:var(--onacc);color:var(--acc);border:0}
 .nvbtn button{border:0;background:rgba(255,255,255,.2);color:inherit;border-radius:18px;font-weight:600}
-:root.dk .nvbtn button{background:rgba(6,46,111,.16)}
+:root.dk .nvbtn button{background:rgba(255,255,255,.2)}
 :root .nvbtn button.on,:root.dk .nvbtn button.on{background:var(--onacc);color:var(--acc)}
 /* lists: grouped rounded rows */
 .row2{background:var(--s1);border:0!important;border-radius:8px;margin-top:3px;padding:14px;align-items:center}
@@ -1552,7 +1555,7 @@ dynAj=q=>{if(!dynVe())return q;const v=dynLee(),b=dynBase();if(v.a==null&&v.b==n
 if(v.k==="rad"||v.k==="dia"){const d=dist(b,q);return d>1e-9?dynDe(b,v.k==="dia"?v.a/2:v.a,azim2(b,q)):q}
 const p=dynPt(v);if(p)return p;if(v.k==="abs")return{E:v.a??q.E,N:v.b??q.N,Z:NaN,k:"dyn"};if(v.k==="dif")return{E:v.a==null?q.E:b.E+v.a,N:v.b==null?q.N:b.N+v.b,Z:NaN,k:"dyn"};
 const d=dist(b,q);if(d<1e-9)return q;if(v.a!=null)return dynDe(b,v.a,azim2(b,q));const L=d*Math.cos((azim2(b,q)-v.b)*Math.PI/180);return L>0?dynDe(b,L,v.b):q},
-dynPinta=()=>{const D=$("dyn"),ve=dynVe();D.hidden=!ve;$("bDyn").classList.toggle("on",dyn.on),$("bDyn").setAttribute("aria-pressed",dyn.on);if(!ve){dyn.sig="";return}
+dynPinta=()=>{const D=$("dyn"),ve=dynVe();D.hidden=!ve;ve&&$("toast").textContent.startsWith("Elige una herramienta de dibujo")&&($("toast").hidden=!0);$("bDyn").classList.toggle("on",dyn.on),$("bDyn").setAttribute("aria-pressed",dyn.on);if(!ve){dyn.sig="";return}
 const k=dynMd(),ci=k==="rad"||k==="dia",b=dynBase(),M=ci?DYN_C:b?DYN_M:{abs:DYN_M.abs},c=M[k],sig=[tool,draft.length,ciC?1:0,meas.length,ents.length].join();
 const h=Object.keys(M).map(x=>`<option value="${x}">${M[x][0]}</option>`).join("");ponH($("dynM"),h),$("dynM").value=k,$("dynM").hidden=!b,$("dynM").style.flexBasis=!wide()&&k!=="rum"?"100%":"";$("dynQ").hidden=k!=="rum";
 $("dynLA").firstElementChild.textContent=c[1],$("dynLB").hidden=ci,ci||($("dynLB").firstElementChild.textContent=c[2]);
@@ -1572,7 +1575,7 @@ else{let p=dynPt(v);if(!p&&hover&&hover.k!=="dyn"&&matchMedia("(pointer:fine)").
 if(b&&dist(b,p)<1e-6){$("dynT").textContent="El punto queda en el mismo lugar que el anterior.";return}
 dyn.fz=p;try{tapH2(...toS(p.E,p.N))}finally{dyn.fz=null}hover=null;const[x,y]=toS(p.E,p.N),a=visArea();dynVe()&&(a.bot=Math.max(a.top+40,Math.min(a.bot,$("dyn").getBoundingClientRect().top-cv.getBoundingClientRect().top-50)));(x<a.left||x>a.right||y<a.top||y>a.bot)&&(view.cx=p.E,view.cy=p.N-((a.top+a.bot)/2-H()/2)/-view.s,saveView2()),draw2()}
 foco&&dynVe()&&$("dynA").focus({preventScroll:!0})},
-dynOn=v=>{dyn.on=v,dyn.sig="",hover&&hover.k==="dyn"&&(hover=null),status2(),v&&!dynVe()&&gpsMsg2("Elige Línea, Polilínea, Polígono, Círculo, Replanteo, Medir o Texto para escribir sus datos.")},
+dynOn=v=>{dyn.on=v,dyn.sig="",hover&&hover.k==="dyn"&&(hover=null),status2(),v&&!dynVe()&&gpsMsg2("Elige una herramienta de dibujo para escribir sus datos.")},
 /* En PC basta con empezar a escribir: el número entra en el primer campo. */
 dynTecla=e=>{if(dynVe()&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[\d.@+-]$/.test(e.key)&&$("sheet").hidden)$("dynA").focus({preventScroll:!0})};
 $("bDyn").onclick=()=>dynOn(!dyn.on);{const m=LS.get("visor-utm.dynM");m&&DYN_M[m]&&(dyn.modo=m)}
