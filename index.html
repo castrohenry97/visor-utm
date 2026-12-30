@@ -746,6 +746,22 @@ body.meon .toast{bottom:auto!important;top:calc(var(--topH) + env(safe-area-inse
 #meK div{flex:1;min-width:0}#meK svg{flex:none;width:69px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#meK b,#meK small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}#meK b{font-size:15px;font-weight:600}#meK small{font-size:13px;color:var(--mut)}
 #meK button{flex:none;min-height:44px;border-radius:22px;padding:0 16px;font-size:15px;font-weight:600}#meK .x{display:grid;place-items:center;width:44px;padding:0;border:0;background:none}#meK .x svg{width:22px;height:22px}#meK[hidden],#meK [hidden]{display:none}
 #meK .ry{stroke:var(--out);stroke-dasharray:1 6}#meK.mi .ry{stroke:var(--acc);stroke-width:3;stroke-dasharray:7 6;animation:mer .5s linear infinite}@keyframes mer{to{stroke-dashoffset:-13}}@media (prefers-reduced-motion:reduce){#meK.mi .ry{animation:none}}
+.mlist button[hidden]{display:none}
+#aq{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg,var(--s1));color:var(--ink);padding-top:env(safe-area-inset-top)}#aq[hidden]{display:none}
+#aq b,#aq small{display:block;line-height:1.25}#aq small{color:var(--mut);font-size:15px}
+#aq .to{display:flex;align-items:center;gap:10px;margin:12px;padding:9px 8px 9px 22px;border-radius:32px;background:var(--float);box-shadow:var(--sh)}#aq .to div{flex:1;min-width:0}#aq .to b{font-size:21px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#aq .to i{display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;background:#e8710a}#aq.con .to i{background:#1e8e3e}
+#aq .to button{display:grid;place-items:center;flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none}#aq .to svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#aq .ma{flex:1;min-height:0}#aq .ma svg{width:100%;height:100%}#aq .ma text{font-size:16px;font-weight:600;fill:currentColor}#aq .ma .cm{font-size:14px;font-weight:400;fill:var(--mut)}
+#aq .an,#aq .gu,#aq .ob,#aq .bu,#aq g.si,#aq .on1{fill:none}#aq .an{stroke:var(--out);stroke-width:1.4;opacity:.55}#aq .gu{stroke:var(--acc);stroke-width:2.2;stroke-dasharray:7 6;opacity:.7}#aq .es{fill:#fff;stroke:#0b1b3f;stroke-width:1.5}#aq .en{fill:#0b1b3f}
+#aq .fl{stroke:#e8710a;stroke-width:7;stroke-linecap:round}#aq .ob{stroke:#e8710a;stroke-width:4}#aq g.si{stroke:#1e8e3e;stroke-width:4}#aq path.si{fill:#1e8e3e}#aq .fe{fill:var(--acc)}#aq #aqF{transition:transform .45s linear}#aq .pr{fill:#ffb300;stroke:#0b1b3f;stroke-width:2.5}
+#aq .bu{stroke:var(--acc);stroke-width:16;stroke-linecap:round;animation:aqb 1.6s ease-in-out infinite alternate}#aq .bu circle{fill:var(--acc);stroke:none}@keyframes aqb{from{opacity:.3}}
+#aq .on1{stroke:#ffb300;stroke-width:4;transform-origin:200px 240px;animation:aqo 1.8s linear infinite}#aq .on1.b{animation-delay:-.9s}@keyframes aqo{from{transform:scale(.2)}to{transform:scale(2.6);opacity:0}}
+#aq .sh{display:grid;gap:10px;padding:16px 14px calc(18px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:var(--s1);box-shadow:0 -3px 14px #0002}#aq .sh .on{min-height:56px;border-radius:28px;font-size:18px;font-weight:600}
+#aq .pi{text-align:center}#aq .tx{text-align:center;padding:8px 0}#aq .tx b{font-size:28px}#aq .tx small{font-size:17px}
+#aq .fs{display:grid;grid-template-columns:1fr 1fr;gap:8px}#aq .fs div,#aq .ok{display:flex;align-items:center;gap:10px;min-height:84px;padding:12px;border-radius:24px;background:var(--pc);color:var(--onpc)}#aq .fs svg{flex:none;width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}#aq .fs b,#aq .ok b{font-size:27px}#aq .fs small,#aq .ok small{color:inherit}
+#aq .ok{display:block;padding:14px 20px;background:var(--okc);color:var(--okk)}#aq .ok i{display:inline-block;width:16px;height:16px;margin-right:10px;border-radius:50%;background:#ffb300;box-shadow:0 0 0 2px #0b1b3f}
+@media (orientation:landscape) and (max-height:560px){#aq{display:grid;grid-template:auto 1fr/1fr 1fr}#aq .to{grid-column:2}#aq .ma{grid-area:1/1/3/2}#aq .sh{align-self:end;border-radius:30px 0 0 0}}
+@media (prefers-reduced-motion:reduce){#aq .bu,#aq .on1{animation:none}}
 </style></head>
 <body>
 
@@ -1099,6 +1115,7 @@ body.meon .toast{bottom:auto!important;top:calc(var(--topH) + env(safe-area-inse
     <button data-go="dron"><b>Plan de vuelo para dron</b><small>Polígono de mapeo o waypoints en KML, con margen de seguridad</small></button>
     <button data-go="geo"><b>Coordenadas geográficas</b><small>Grados, minutos y segundos (notación de Google Maps), grados decimales y CSV</small></button>
     <button data-go="ajuste"><b>Ajustar levantamiento</b><small>Compensa el error de cierre, muévelo a sus coordenadas reales o gíralo con una línea</small></button>
+    <button id="bAyu" hidden><b>Soy el ayudante</b><small>Ver aquí hacia dónde mover el prisma</small></button>
   </div>
   <details class="btx1 mas" id="mMas"><summary><span><b>Más herramientas</b></span></summary><div class="mlist"></div></details>
   <h3 class="h3">Modo</h3>
@@ -1954,7 +1971,7 @@ dynPinta();
    rep: teléfono sin tocar y sin moverse un minuto; el GPS descansa 10 s entre lecturas. Despierta al tocar, girar o caminar.
    noc: midiendo un punto sin tocar 20 s, la pantalla pasa a negro con el avance. */
 let toque=Date.now();const quieto=()=>Date.now()-toque>15e3&&!gps.target&&$("brj").hidden,
-luz={w:null,p:0,no:0},luzHace=()=>{const m=gps.med,a=Date.now();return m?a-m.ul<6e5:a-toque<6e5&&(!$("brj").hidden||!!(ajE&&ajE.paso==="F"&&ajE.tipo==="az"&&(ajE.z.ra.length||ajE.z.rb.length)&&$("ajB").offsetParent))},
+luz={w:null,p:0,no:0},luzHace=()=>{const m=gps.med,a=Date.now();return document.body.classList.contains("luz")||(m?a-m.ul<6e5:a-toque<6e5&&(!$("brj").hidden||!!(ajE&&ajE.paso==="F"&&ajE.tipo==="az"&&(ajE.z.ra.length||ajE.z.rb.length)&&$("ajB").offsetParent)))},
 luzVer=()=>{const q=luzHace();if(!q){const w=luz.w;luz.w=null,luz.no=0,w&&w.release().catch(()=>{})}else if(!document.hidden&&!luz.w&&!luz.p){const mal=()=>{luz.p=0,luz.no=1,$("luzN").hidden=!1};if(!navigator.wakeLock)mal();else{luz.p=1;try{navigator.wakeLock.request("screen").then(w=>{luz.p=0;if(!luzHace()){w.release().catch(()=>{});return}luz.w=w,luz.no=0,$("luzN").hidden=!0,w.addEventListener("release",()=>{luz.w===w&&(luz.w=null,setTimeout(luzVer,300))})},mal)}catch(_){mal()}}}},
 rep={on:!1,a:null,t:0,q:0,h:null},repFin=()=>{clearTimeout(rep.q);const d=rep.on&&gps.id==null&&gps.on&&!document.hidden;rep.on=!1,rep.a=null,d&&(gps.id=gps.abre())},
 repPuede=()=>gps.on&&!gps.med&&!gps.target&&!gpsFino()&&$("brj").hidden&&Date.now()-toque>6e4,
@@ -2374,16 +2391,19 @@ const meBt=(m,t,c="")=>`<button data-m="${m}" class="${c}"${me.oc?" disabled":""
 meGrande=(m,t)=>me.oc?'<button data-m="cancela" class="gr mca"><i></i>Midiendo… Cancelar</button>':meBt(m,t,"on gr"),
 meCampo=(id,t,v,x="")=>`<label class="ca"><small>${t}</small><input id="${id}" autocomplete="off" value="${esc(v)}" ${x}></label>`,
 meLargo=v=>{v=Math.abs(v);return v<.1?`${(v*100).toFixed(1)} cm`:v<1?`${Math.round(v*100)} cm`:`${v.toFixed(2)} m`},
+meZ=z=>Math.abs(z)<.01?"A nivel":(z>0?"Rellena ":"Corta ")+meLargo(z),
+/* Lo que falta para llegar: al = alejarse de la estación, la = a la derecha del operador. */
+meDif=(t,q)=>{const o=meEst(),d=dist(o,t)||1,ue=(t.E-o.E)/d,un=(t.N-o.N)/d,e=t.E-q.E,n=t.N-q.N,al=e*ue+n*un,la=e*un-n*ue;return{al,la,mm:Math.round(Math.hypot(al,la)*1e3),z:okZ(t.Z)?t.Z-q.Z:null}},
 meFicha=(b,t,d)=>`<div>${d?`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`:""}<span><b>${b}</b><small>${t}</small></span></div>`,
 meSitio=()=>`<b class="ti">¿Dónde está la estación?</b><div class="f3">${["N","E","Z"].map(k=>meCampo("meS"+k,k,me.est[k].toFixed(3),'inputmode="decimal"')).join("")}</div>${meGrande("situa","Empezar a medir")}`,
 meLevanta=()=>{const h=meUlt(me.hist),p=h&&mePt(h.n);return(p&&!me.edc?`<div class="fi"><button data-m="punto" class="pt"><b>${esc(p.name)} · ${esc(p.code)}</b><small>N ${p.N.toFixed(3)} · E ${p.E.toFixed(3)}<br>Z ${p.Z.toFixed(3)}</small></button>${meBt("quita","Quitar")}${meBt("repite","Repetir")}</div>`:"")+
 (me.edc?`<div class="cs" id="meS"></div><label class="un">Unir con línea<input type="checkbox" id="meU"${meUne(me.cod)?" checked":""}></label>`:"")+
 `<div class="f2">${meCampo("meN","Punto",me.nom)}${meCampo("meC","Código",me.cod,'autocapitalize="characters"')}</div>${meGrande("mide","Medir")}`},
-meLista=()=>{const R=rps(),n=R.filter(r=>r.hecho).length;return R.length?`<div class="fi"><b class="ti">Puntos por replantear</b><small>${n} de ${R.length}</small></div>${R.length>6?`<label class="bu"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><input id="meQ" type="search" autocomplete="off" placeholder="Nombre o código" aria-label="Buscar" value="${esc(me.q)}"></label>`:""}<div class="li" id="meR"></div>`:`<b class="ti">No hay puntos para replantear</b>${meGrande("marcaPlano","Marcar en el plano")}`},
+meLista=()=>{const R=rps(),n=R.filter(r=>r.hecho).length;return R.length?`<div class="fi"><b class="ti">Puntos por replantear</b><small>${n} de ${R.length}</small>${window.UTMEnlace?meBt("ayuda","Ayudante",aq.sirve?"on":""):""}</div>${R.length>6?`<label class="bu"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><input id="meQ" type="search" autocomplete="off" placeholder="Nombre o código" aria-label="Buscar" value="${esc(me.q)}"></label>`:""}<div class="li" id="meR"></div>`:`<b class="ti">No hay puntos para replantear</b>${meGrande("marcaPlano","Marcar en el plano")}`},
 meGuia=t=>{const q=meUlt(me.meds),{d,a}=meDat(t);let c;
 if(!q)c=`<div class="fs">${meFicha(meGms(a),"HR")}${meFicha(d.toFixed(2)+" m","Distancia")}</div>${meGrande("replantea","Medir prisma")}`;
-else{const o=meEst(),ue=(t.E-o.E)/d,un=(t.N-o.N)/d,e=t.E-q.E,n=t.N-q.N,al=e*ue+n*un,la=e*un-n*ue,mm=Math.round(Math.hypot(al,la)*1e3),z=okZ(t.Z)?t.Z-q.Z:NaN;
-c=mm<=ME_TOL*1e3?`<div class="ok"><b><i></i>En el punto</b><small>${mm} mm${isNaN(z)?"":` · ${Math.abs(z)<.01?"A nivel":(z>0?"Rellena ":"Corta ")+meLargo(z)}`}</small></div>${me.oc?meGrande():`<div class="fi do">${meBt("replantea","Medir otra vez")}${meBt("marca","Marcar y seguir","on")}</div>`}`
+else{const{al,la,mm,z}=meDif(t,q);
+c=mm<=ME_TOL*1e3?`<div class="ok"><b><i></i>En el punto</b><small>${mm} mm${z==null?"":" · "+meZ(z)}</small></div>${me.oc?meGrande():`<div class="fi do">${meBt("replantea","Medir otra vez")}${meBt("marca","Marcar y seguir","on")}</div>`}`
 :`<div class="fs">${meFicha(meLargo(al),al>0?"que se aleje":"que se acerque",al>0?"M12 20V4M5 11l7-7 7 7":"M12 4v16M5 13l7 7 7-7")}${meFicha(meLargo(la),`a tu ${la>0?"derecha":"izquierda"}`,la>0?"M4 12h16M13 5l7 7-7 7":"M20 12H4M11 5l-7 7 7 7")}</div>${meGrande("replantea","Medir otra vez")}`}
 return`<div class="fi"><b class="ti">${esc(t.name)}${t.code?" · "+esc(t.code):""}</b>${q?meBt("regresa","Quitar"):""}${meBt("otro","Otro punto")}</div>${c}`},
 meFilas=()=>{const q=me.q.trim().toUpperCase(),L=rps().filter(r=>`${r.name} ${r.code||""}`.toUpperCase().includes(q)).sort((a,b)=>!!a.hecho-!!b.hecho||mePorNombre(a,b));$("meR").innerHTML=L.slice(0,200).map(r=>{const{d,a}=meDat(r);return`<button data-rp="${r.id}"${r.hecho?' class="he"':""}><span><b>${esc(r.name)}</b><small>${r.hecho?"✓ Replanteado":esc(r.code||"")}</small></span><span><b>${d.toFixed(2)} m</b><small>${meGms(a)}</small></span></button>`}).join("")||"<small>Sin resultados</small>"},
@@ -2391,7 +2411,7 @@ meSugiere=(t="")=>{const q=t.trim().toUpperCase();$("meS").innerHTML=me.codigos.
 meAlto=()=>{if(!meB.offsetHeight)return;const n=Math.ceil(meB.scrollHeight+22);if(Math.abs(n-me.alto)>1){me.alto=n;/mini|peek/.test(sheetState)&&setSheet2(sheetState,n)}};
 /* Tarjeta: solo mientras la estación está conectada. */
 const meTarjeta=()=>{const e=document.documentElement.style,[x,b]=meK.querySelectorAll("button");meK.hidden=!me.on;me.on?e.setProperty("--topH",Math.round(meK.getBoundingClientRect().bottom-4)+"px"):e.removeProperty("--topH");if(!me.on)return;meK.classList.toggle("mi",me.oc);meK.querySelector("b").textContent=me.oc?"Midiendo…":"Estación conectada";meK.querySelector("small").textContent=me.nota();x.hidden=me.vis;b.disabled=me.oc;b.textContent=me.vis?"Salir":"Medir";b.className=me.vis?"":"on"};
-const meVer=()=>{meTarjeta();if(!me.vis)return;while(me.hist.length&&!mePt(meUlt(me.hist).n))me.hist.pop();const t=meDest();meB.innerHTML=me.sit?meSitio():mode!=="replanteo"?meLevanta():t?meGuia(t):meLista();$("meR")&&meFilas();me.edc&&$("meS")?meSugiere():meAlto()};
+let meVer=()=>{meTarjeta();if(!me.vis)return;while(me.hist.length&&!mePt(meUlt(me.hist).n))me.hist.pop();const t=meDest();meB.innerHTML=me.sit?meSitio():mode!=="replanteo"?meLevanta():t?meGuia(t):meLista();$("meR")&&meFilas();me.edc&&$("meS")?meSugiere():meAlto()};
 
 /* Acciones */
 const meToma=async(k,t)=>{if(me.oc)return;const id=++me.turno;let q;me.oc=!0;me.edc=!1;meVer();try{q=await me.mide(k,t)}catch(e){id===me.turno&&gpsMsg2(e.message)}if(id!==me.turno)return;me.oc=!1;q||meVer();return q},
@@ -2404,7 +2424,7 @@ meGuarda=(q,h,n,c)=>{me.hist.push({n,c,antes:h?meCapa().text.split(/\r?\n/)[mePt
 if(!h){me.codigos=[c,...me.codigos.filter(x=>x!==c)].slice(0,30);LS.set("meCod",me.codigos);if(meUne(c)){let r=me.lin[c];if(!r||r.cer)r=me.lin[c]={n:[],col:r?r.col:ECOL[Object.keys(me.lin).length%ECOL.length]};r.n.push(n)}}
 mePon(n,c,q);h||(me.nom=meSigue(+n||pts.length))
 meVer();meMuestra();const r=me.lin[c];if(r&&r.cer&&meUlt(r.n)===n)gpsMsg2(`Cerró en el punto ${mePt(r.n[0]).name}: ${Math.round(dist(mePt(r.n[0]),mePt(n))*1e3)} mm`)},
-meReplantea=async()=>{const t=meDest(),q=await meToma("rpl",t);q&&me.rp===t.id&&meFiel(q,()=>{me.meds.push(q);meVer();meEncuadra([t,q],Math.max(1.2,dist(q,t)*2.2))})},
+meReplantea=async()=>{const t=meDest(),q=await meToma("rpl",t);q&&me.rp===t.id&&meFiel(q,()=>{q.t=Date.now();me.meds.push(q);meVer();meEncuadra([t,q],Math.max(1.2,dist(q,t)*2.2))})},
 meElige=id=>{Object.assign(me,{rp:id,meds:[],q:""});meVer();const t=meDest();t?meEncuadra([meEst(),t]):meTodo()},
 meCodigo=c=>{me.cod=c.toUpperCase().replace(/[\s,;]+/g," ").trim()||me.cod;me.edc=!1;meVer()},
 meVista=v=>{if(me.oc)return;Object.assign(me,{vis:v,edc:!1});v||Object.assign(me,{rp:null,meds:[]});document.body.classList.toggle("meon",v);openPanel2(MODES.includes(ptab)?ptab:mode);meVer()},
@@ -2432,6 +2452,46 @@ meK.onclick=e=>{const b=e.target.closest("button");b&&(b.className==="x"?$("bStO
 {const a=draw2;draw2=()=>{a();meMarcas()}}
 {const a=setTab2;setTab2=t=>{a(t);meVer();me.enc&&mode!=="3d"&&(me.enc=!1,setTimeout(meTodo,260))}}
 __st.red=meConecta;
+/* Ayudante: el teléfono de la estación manda la guía del replanteo y el otro la muestra, por Wi-Fi y sin internet.
+   UTMEnlace solo existe en el APK. */
+const aq={sirve:!1,n:0,ve:!1,con:!1,m:null,t:0,ult:"",gps:!1};
+if(window.UTMEnlace){const EN=window.UTMEnlace,
+luzPon=()=>document.body.classList.toggle("luz",aq.ve||aq.sirve),
+manda=ya=>{if(!aq.sirve)return;const t=me.on&&meDest(),q=t&&meUlt(me.meds),m=t?{k:me.oc?"mide":q?"mueve":"espera",n:t.name,c:t.code||"",d:meDat(t).d,E:t.E,N:t.N,zn:ZN()}:{k:"nada"};
+if(q)Object.assign(m,meDif(t,q)),m.mm<=ME_TOL*1e3&&m.k==="mueve"&&(m.k="ok");const c=JSON.stringify(m);if(c===aq.ult&&!ya)return;aq.ult=c;if(q)m.s=Date.now()-q.t;EN.mandar(JSON.stringify(m))},
+P=document.createElement("div"),[C,S]=["div","div"].map(x=>document.createElement(x));
+P.id="aq";P.hidden=!0;P.innerHTML='<div class="to"><div><b></b><small></small></div><button aria-label="Salir"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';C.className="ma";S.className="sh";P.append(C,S);document.body.append(P);
+const pon=(e,h)=>{e.o!==h&&(e.innerHTML=e.o=h)},PASO=[.01,.02,.05,.1,.25,.5,1,2,5,10,20,50,100],
+txt=(b,t)=>`<div class="tx"><b>${b}</b><small>${t}</small></div>`,
+/* El ayudante mira hacia la estación: arriba es acercarse a ella y lo que para el operador es derecha, aquí es izquierda. */
+mapa=m=>{const y0=240,p=PASO.find(v=>m.mm<=v*2900)||100,k=60/p,f=Math.min(1,174/(m.mm/1e3*k||1)),x=200-m.la*k*f,y=y0+m.al*k*f,ok=m.k==="ok",l=m.la>0?1:-1,r=v=>v<1?Math.round(v*100)+" cm":v+" m";
+return`<svg viewBox="0 0 400 440">${[1,2,3].map(i=>`<circle cx="200" cy="${y0}" r="${i*60}" class="an"/>`).join("")}${[1,2].map(i=>`<text x="${200+l*(i*60+5)}" y="${y0+5}" text-anchor="${l>0?"start":"end"}" class="cm">${r(p*i)}</text>`).join("")}
+<path d="M200 ${y0-14}V50" class="gu"/><circle cx="200" cy="34" r="14" class="es"/><path d="M192 40L200 26L208 40Z" class="en"/><text x="222" y="39">Estación</text>
+${ok?"":`<path d="M200 ${y0}L${x} ${y}" class="fl"/>`}<g class="${ok?"si":"ob"}"><circle cx="${x}" cy="${y}" r="15"/><path d="M${x-25} ${y}H${x+25}M${x} ${y-25}V${y+25}"/></g><circle cx="200" cy="${y0}" r="10" class="pr"/>${ok?"":`<text x="${200+l*16}" y="${y0+(m.al>0?-16:28)}" text-anchor="${l>0?"start":"end"}">Tu prisma</text>`}</svg>`},
+/* Antes de medir, el GPS de este teléfono sirve para acercarse. */
+cerca=m=>{const f=gps.fix;if(!f||Date.now()-f.t>2e4)return;const[E,N]=ll2utm2(f.lat,f.lon,m.zn),g={E,N},d=dist(g,m);return d>5e3?null:{d,acc:f.acc,az:azim2(g,m),h:heading2()}},
+pinta=()=>{if(!aq.ve)return;const m=aq.m,[b,s]=P.querySelectorAll(".to b,.to small"),v=m&&m.k!=="nada"?m:null;P.classList.toggle("con",aq.con);
+pon(b,v?esc(v.n)+(v.c?" · "+esc(v.c):""):"Ayudante");pon(s,"<i></i>"+(aq.con?"Conectado con la estación":m?"Sin señal del otro teléfono":"Buscando el otro teléfono"));
+if(!m&&!aq.con){pon(C,'<svg viewBox="0 0 400 440"><g class="bu"><path d="M110 200a130 130 0 01180 0M140 235a86 86 0 01120 0M170 268a44 44 0 0160 0"/><circle cx="200" cy="300" r="9"/></g></svg>');pon(S,txt("Conéctate al Wi-Fi","del teléfono que está con la estación")+'<button class="on">Abrir Wi-Fi</button>');return}
+if(!v){pon(C,"");pon(S,txt("Espera el punto","Se elige en el otro teléfono"));return}
+const pie=v.s==null?"":`<small class="pi">Medido hace ${gmHace((Date.now()-aq.t)/1e3)}${v.z==null?"":" · "+meZ(v.z)}</small>`;
+if(v.k==="mide"){pon(C,'<svg viewBox="0 0 400 440"><circle cx="200" cy="240" r="60" class="on1"/><circle cx="200" cy="240" r="60" class="on1 b"/><circle cx="200" cy="240" r="10" class="pr"/></svg>');pon(S,txt("Midiendo…","No muevas el prisma"));return}
+if(v.k==="espera"){const g=cerca(v),ya=g&&g.d<=Math.max(2,g.acc),D=txt(`${v.d.toFixed(2)} m`,"del punto a la estación");
+if(!g){pon(C,"");pon(S,D);return}
+pon(C,`<svg viewBox="0 0 400 440"><circle cx="200" cy="230" r="120" class="an"/><path id="aqF" d="M0-84L56 68 0 36-56 68Z" class="${ya?"si":"fe"}"/>${g.h==null?'<text x="200" y="395" text-anchor="middle" class="cm">Sin brújula: el norte está arriba</text>':""}</svg>`);const F=$("aqF"),a=g.az-(g.h||0);aq.a=aq.a==null?a:aq.a+((a-aq.a)%360+540)%360-180;F.style.transform=`translate(200px,230px) rotate(${aq.a.toFixed(0)}deg)`;
+pon(S,(ya?txt("Estás cerca","Pon el prisma y avisa"):`<div class="fs">${meFicha("≈ "+Math.round(g.d)+" m","hasta el punto")}${meFicha(v.d.toFixed(2)+" m","de la estación")}</div>`)+`<small class="pi">GPS de este teléfono, ±${pr2(g.acc)}</small>`);return}
+pon(C,mapa(v));pon(S,v.k==="ok"?`<div class="ok"><b><i></i>En el punto</b><small>Pon la estaca · a ${v.mm} mm</small></div>${pie}`:`<small class="pi">De frente a la estación</small><div class="fs">${meFicha(meLargo(v.al),v.al>0?"hacia atrás":"hacia adelante",v.al>0?"M12 4v16M5 13l7 7 7-7":"M12 20V4M5 11l7-7 7 7")}${meFicha(meLargo(v.la),`a tu ${v.la>0?"izquierda":"derecha"}`,v.la>0?"M20 12H4M11 5l-7 7 7 7":"M4 12h16M13 5l7 7-7 7")}</div>${pie}`)},
+gmHace=s=>s<60?`${Math.max(0,Math.round(s))} s`:s<3600?`${Math.floor(s/60)} min`:"más de 1 h",
+entra=()=>{aq.sirve&&(aq.sirve=!1,aq.n=0);Object.assign(aq,{ve:!0,con:!1,m:null,a:null});P.hidden=!1;luzPon();EN.seguir();aq.gps=!gps.on;aq.gps&&gpsStart2();aq.i=setInterval(()=>{aq.m&&aq.m.k==="espera"&&(toque=Date.now());pinta()},500);pinta()},
+sale=()=>{aq.ve=!1;P.hidden=!0;luzPon();EN.cortar();clearInterval(aq.i);aq.gps&&gps.on&&gpsStop2()};
+P.onclick=e=>{const b=e.target.closest("button");b&&(b.closest(".to")?askConfirm2({title:"¿Salir de la pantalla del ayudante?",msg:"",ok:"Sí, salir"},sale):EN.ajustes(!1))};
+window.__en={estado(n){if(aq.ve)aq.con=n>0,pinta();else if(aq.sirve){n!==aq.n&&gpsMsg2(n>aq.n?"Ayudante conectado":"El ayudante se desconectó");aq.n=n;manda(!0);meVer()}},
+dato(t){if(!aq.ve)return;let m;try{m=JSON.parse(t)}catch(_){return}const c=JSON.stringify({...m,s:0});aq.t=Date.now()-(m.s||0);if(c!==aq.c&&/mueve|ok/.test(m.k))try{navigator.vibrate(m.k==="ok"?[90,70,90]:70)}catch(_){}aq.c=c;aq.m=m;pinta()}};
+{const a=meVer;meVer=()=>{a();manda()}}
+{const a=me.nota;me.nota=()=>a()+(aq.sirve?aq.n?" · Con ayudante":" · Esperando al ayudante":"")}
+ME_AC.ayuda=()=>aq.sirve?askConfirm2({title:"¿Dejar de compartir con el ayudante?",msg:"",ok:"Sí, dejar"},()=>{EN.cortar();Object.assign(aq,{sirve:!1,n:0});luzPon();meVer()}):
+askConfirm2({title:"Compartir con el ayudante",msg:"1. Comparte el Wi-Fi de este teléfono.<br>2. El ayudante se conecta a ese Wi-Fi.<br>3. En su app toca Menú y «Soy el ayudante».",ok:"Compartir Wi-Fi"},()=>{if(!EN.servir()){gpsMsg2("No se pudo compartir. Cierra y vuelve a abrir la app.");return}Object.assign(aq,{sirve:!0,n:0,ult:""});luzPon();meVer();EN.ajustes(!0)});
+$("bAyu").hidden=!1;$("bAyu").onclick=()=>{closeSheet2();entra()}}
 {const b=document.createElement("button");b.id="sideTg",b.setAttribute("aria-label","Ocultar o mostrar el panel lateral"),b.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',document.body.append(b);const redraw=()=>{mode==="3d"?render3d2():draw2()};b.onclick=()=>{document.body.classList.toggle("sideoff"),requestAnimationFrame(redraw)};const op=openPanel2;openPanel2=function(t,st2){const was=document.body.classList.contains("sideoff");document.body.classList.remove("sideoff"),op(t,st2),was&&requestAnimationFrame(redraw)}}{const B2=document.body,T=document.querySelector(".tools"),sc=$("scale"),tb=$("tbar"),m=document.createElement("button");m.id="tMore",m.setAttribute("aria-label","Capas, GPS y Ver todo"),m.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>',T.prepend(m),m.onclick=e=>{e.stopPropagation(),T.classList.toggle("open")},["bLayers","tGps","zFit"].forEach(id=>$(id).addEventListener("click",()=>setTimeout(()=>T.classList.remove("open"),50)));const p=document.createElement("button");p.className="cb",p.id="bPlusTop",p.setAttribute("aria-label","Agregar datos: TXT, DXF, mapa base, ortofoto"),p.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',$("bShare").before(p),p.onclick=()=>$("bPlus").click();const place=()=>{if(!B2.classList.contains("cmp")||!tb.offsetWidth){sc.style.cssText="";return}const r=tb.getBoundingClientRect(),d=sc.offsetParent?sc.offsetParent.getBoundingClientRect():null,w=sc.offsetWidth;d&&r.right+8+w<innerWidth-8?(sc.style.left=r.right-d.left+8+"px",sc.style.top=r.top-d.top+(r.height-sc.offsetHeight)/2+"px",sc.style.bottom="auto"):sc.style.cssText=""},set=()=>{const on=location.hash.includes("cmp")||innerHeight<=700&&innerWidth<640;B2.classList.toggle("cmp",on),on||T.classList.remove("open"),requestAnimationFrame(place)};set(),addEventListener("resize",set),new ResizeObserver(place).observe(tb),[tb,sc,$("tsub"),$("fab"),$("osmAttr"),$("dock")].forEach(e=>pieRO.observe(e)),new ResizeObserver(()=>{const w=sc.offsetWidth;w&&(B2.style.setProperty("--esc",w+"px"),B2.classList.toggle("escmin",w<100))}).observe(sc);
 let toolsH=0;const apretar=()=>{if(an.A.length)return;const c=B2.classList;if(c.contains("cmp")||wide()||document.querySelector(".mapbox.m3d")){c.remove("apretado");return}
 /* El alto se mide siempre con la columna completa: así el resultado no depende de qué menú se abrió antes. */
