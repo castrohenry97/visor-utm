@@ -1,7 +1,7 @@
 // UTM Total: service worker. Keeps the app itself available offline.
 // It never stores map tiles or Overpass downloads; OSM data lives inside each project.
 // Sube N con cada cambio publicado: así aparece el botón «Actualizar» en los equipos.
-const N = 73;
+const N = 74;
 const PRE = 'visor-utm-', VERSION = PRE + 'v' + N;
 const APP = ['./', './index.html', './manifest.webmanifest', './r/enlace.js', './icons/lote-192.png', './icons/lote-512.png', './icons/lote-maskable-512.png', './icons/lote-monochrome-512.png', './icons/lote-apple-touch.png'];
 const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
