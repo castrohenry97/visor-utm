@@ -1,9 +1,9 @@
 // UTM Total: service worker. Keeps the app itself available offline.
 // It never stores map tiles or Overpass downloads; OSM data lives inside each project.
 // Sube N con cada cambio publicado: así aparece el botón «Actualizar» en los equipos.
-const N = 69;
+const N = 70;
 const PRE = 'visor-utm-', VERSION = PRE + 'v' + N;
-const APP = ['./', './index.html', './manifest.webmanifest', './icons/celeste-192.png', './icons/celeste-512.png', './icons/celeste-maskable-512.png', './icons/tin-monochrome-512.png', './icons/celeste-apple-touch.png'];
+const APP = ['./', './index.html', './manifest.webmanifest', './icons/oro-192.png', './icons/oro-512.png', './icons/oro-maskable-512.png', './icons/oro-monochrome-512.png', './icons/oro-apple-touch.png'];
 const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const own = async () => (await caches.keys()).filter(k => k.startsWith(PRE) && k !== VERSION);
 
