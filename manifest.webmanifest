@@ -11,25 +11,25 @@
   "theme_color": "#f8fafd",
   "icons": [
     {
-      "src": "icons/oro-192.png",
+      "src": "icons/lote-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/oro-512.png",
+      "src": "icons/lote-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/oro-maskable-512.png",
+      "src": "icons/lote-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/oro-monochrome-512.png",
+      "src": "icons/lote-monochrome-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "monochrome"
